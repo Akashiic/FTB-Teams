@@ -5,7 +5,6 @@ import de.marhali.json5.Json5Primitive;
 import dev.ftb.mods.ftblibrary.client.config.EditableConfigGroup;
 import dev.ftb.mods.ftblibrary.client.config.editable.EditableConfigValue;
 import dev.ftb.mods.ftblibrary.modern.network.FriendlyByteBuf;
-import dev.ftb.mods.ftblibrary.modern.network.FriendlyByteBuf;
 import net.minecraft.util.ResourceLocation;
 
 import java.util.Optional;
@@ -52,7 +51,7 @@ public class BooleanProperty extends TeamProperty<Boolean> {
 
 	@Override
 	public EditableConfigValue<?> config(EditableConfigGroup config, TeamPropertyValue<Boolean> value) {
-		return config.addBool(id.getPath(), value.getValue(), value::setValue, getDefaultValue());
+		return config.addBool(id.getResourcePath(), value.getValue(), value::setValue, getDefaultValue());
 	}
 
 	@Override

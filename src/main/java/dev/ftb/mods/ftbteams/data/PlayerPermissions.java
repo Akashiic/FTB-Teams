@@ -2,7 +2,6 @@ package dev.ftb.mods.ftbteams.data;
 
 import dev.ftb.mods.ftbteams.FTBTeamsAPIImpl;
 import dev.ftb.mods.ftblibrary.modern.network.FriendlyByteBuf;
-import dev.ftb.mods.ftblibrary.modern.network.FriendlyByteBuf;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
 import dev.ftb.mods.ftblibrary.modern.network.chat.ComponentSerialization;
 import dev.ftb.mods.ftblibrary.modern.network.codec.ByteBufCodecs;

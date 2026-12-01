@@ -3,7 +3,6 @@ package dev.ftb.mods.ftbteams.api.property;
 import dev.ftb.mods.ftblibrary.client.config.EditableConfigGroup;
 import dev.ftb.mods.ftblibrary.client.config.editable.EditableConfigValue;
 import dev.ftb.mods.ftblibrary.modern.network.FriendlyByteBuf;
-import dev.ftb.mods.ftblibrary.modern.network.FriendlyByteBuf;
 import net.minecraft.util.ResourceLocation;
 
 import java.util.Optional;
@@ -45,6 +44,6 @@ public class PrivacyProperty extends TeamProperty<PrivacyMode> {
 
 	@Override
 	public EditableConfigValue<?> config(EditableConfigGroup config, TeamPropertyValue<PrivacyMode> value) {
-		return config.addEnum(id.getPath(), value.getValue(), value::setValue, PrivacyMode.NAME_MAP);
+		return config.addEnum(id.getResourcePath(), value.getValue(), value::setValue, PrivacyMode.NAME_MAP);
 	}
 }

@@ -25,11 +25,11 @@ public record KnownClientPlayer(boolean online, UUID teamId, GameProfile profile
 	}
 
 	public UUID id() {
-		return profile.id();
+		return profile.getId();
 	}
 
 	public String name() {
-		return profile.name();
+		return profile.getName();
 	}
 
 	/// Is the player in their own team (i.e. not in a party)?

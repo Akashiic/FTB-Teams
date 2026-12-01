@@ -1,5 +1,6 @@
 package dev.ftb.mods.ftbteams.net;
 
+import dev.ftb.mods.ftblibrary.modern.server.ServerCompat;
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.ftb.mods.ftblibrary.platform.network.PacketContext;
@@ -39,11 +40,11 @@ public record CreatePartyMessage(String name, String description, int color, Set
 						try {
 							playerTeam.createParty(player.getUniqueID(), player, message.name, message.description, message.color, message.invited);
 						} catch (CommandSyntaxException e) {
-							player.sendSystemMessage(Component.translatable("ftbteams.party_creation_failed", e.getMessage()));
+							ServerCompat.sendSystemMessage(player, Component.translatable("ftbteams.party_creation_failed", e.getMessage()));
 						}
 					}
 				} else {
-					player.sendSystemMessage(Component.translatable("ftbteams.party_api_only", res.reason().copy().withStyle(ChatFormatting.GOLD)).withStyle(ChatFormatting.RED), false);
+					ServerCompat.displayClientMessage(player, Component.translatable("ftbteams.party_api_only", res.reason().copy().withStyle(ChatFormatting.GOLD)).withStyle(ChatFormatting.RED), false);
 				}
 			});
 		}

@@ -56,7 +56,7 @@ public class BigIntegerProperty extends TeamProperty<BigInteger> {
 
     @Override
     public EditableConfigValue<?> config(EditableConfigGroup config, TeamPropertyValue<BigInteger> value) {
-        return config.add(id.getPath(), new BigIntegerConfig(), value.getValue(), value::setValue, getDefaultValue());
+        return config.add(id.getResourcePath(), new BigIntegerConfig(), value.getValue(), value::setValue, getDefaultValue());
     }
 
     private static class BigIntegerConfig extends EditableStringifiedConfig<BigInteger> {

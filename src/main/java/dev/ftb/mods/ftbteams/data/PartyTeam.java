@@ -1,5 +1,6 @@
 package dev.ftb.mods.ftbteams.data;
 
+import dev.ftb.mods.ftblibrary.modern.server.ServerCompat;
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -79,7 +80,7 @@ public class PartyTeam extends AbstractTeam {
 	}
 
 	public int join(@Nullable EntityPlayerMP player, NameAndId playerProfile) throws CommandSyntaxException {
-		UUID id = playerProfile.id();
+		UUID id = playerProfile.getId();
 
 		if (ServerConfig.limitedLives().isPresent() && getProperty(TeamProperties.LIVES_REMAINING) <= 0) {
 			throw TeamArgument.OUT_OF_LIVES.create();
@@ -90,7 +91,7 @@ public class PartyTeam extends AbstractTeam {
 		}
 
 		Team oldTeam = manager.getTeamForPlayerID(id)
-				.orElseThrow(() -> TeamArgument.TEAM_NOT_FOUND.create(playerProfile.name()));
+				.orElseThrow(() -> TeamArgument.TEAM_NOT_FOUND.create(playerProfile.getName()));
 
 		if (!(oldTeam instanceof PlayerTeam playerTeam)) {
 			throw TeamArgument.ALREADY_IN_PARTY.create();
@@ -98,7 +99,7 @@ public class PartyTeam extends AbstractTeam {
 
 		playerTeam.setEffectiveTeam(this);
 		ranks.put(id, TeamRank.MEMBER);
-		sendMessage(Util.NIL_UUID, Component.translatable("ftbteams.message.joined", playerProfile.name()).withStyle(ChatFormatting.GREEN));
+		sendMessage(Util.NIL_UUID, Component.translatable("ftbteams.message.joined", playerProfile.getName()).withStyle(ChatFormatting.GREEN));
 		markDirty();
 
 		playerTeam.ranks.remove(id);
@@ -126,15 +127,15 @@ public class PartyTeam extends AbstractTeam {
 		}
 
 		for (NameAndId profile : profiles) {
-			FTBTeamsAPI.api().getManager().getTeamForPlayerID(profile.id()).ifPresent(team -> {
+			FTBTeamsAPI.api().getManager().getTeamForPlayerID(profile.getId()).ifPresent(team -> {
 				if (!(team instanceof PartyTeam)) {
-					ranks.put(profile.id(), TeamRank.INVITED);
+					ranks.put(profile.getId(), TeamRank.INVITED);
 					markDirty();
 
 					sendMessage(inviter.getUniqueID(), Component.translatable("ftbteams.message.invited",
-							Component.literal(profile.name()).withStyle(ChatFormatting.YELLOW)).withStyle(ChatFormatting.GREEN));
+							Component.literal(profile.getName()).withStyle(ChatFormatting.YELLOW)).withStyle(ChatFormatting.GREEN));
 
-					EntityPlayerMP invitee = FTBTUtils.getPlayerByUUID(manager.getServer(), profile.id());
+					EntityPlayerMP invitee = FTBTUtils.getPlayerByUUID(manager.getServer(), profile.getId());
 
 					if (invitee != null && !invitee.getUniqueID().equals(inviter.getUniqueID())) {
 						invitee.sendSystemMessage(Component.translatable("ftbteams.message.invite_sent",
@@ -247,9 +248,9 @@ public class PartyTeam extends AbstractTeam {
 
 	public int transferOwnership(CommandSourceStack from, NameAndId toProfile) throws CommandSyntaxException {
 		// new owner must be in this party
-		UUID newOwnerID = toProfile.id();
+		UUID newOwnerID = toProfile.getId();
 		if (!getMembers().contains(newOwnerID)) {
-			String name = String.format("%s (%s)", toProfile.name(), newOwnerID);
+			String name = String.format("%s (%s)", toProfile.getName(), newOwnerID);
 			throw TeamArgument.NOT_MEMBER.create(name, getName());
 		}
 
@@ -278,7 +279,7 @@ public class PartyTeam extends AbstractTeam {
 		}
 
 		UUID fromId = fromPlayer == null ? Util.NIL_UUID : fromPlayer.getUniqueID();
-		Component msg = Component.translatable("ftbteams.message.transfer_owner", Component.literal(toProfile.name()).withStyle(ChatFormatting.YELLOW)).withStyle(ChatFormatting.GREEN);
+		Component msg = Component.translatable("ftbteams.message.transfer_owner", Component.literal(toProfile.getName()).withStyle(ChatFormatting.YELLOW)).withStyle(ChatFormatting.GREEN);
 		sendMessage(fromId, msg);
 		if (fromPlayer == null) {
 			from.sendSystemMessage(msg);
@@ -346,7 +347,7 @@ public class PartyTeam extends AbstractTeam {
 				addedPlayers.add(player);
 				EntityPlayerMP invitedPlayer = manager.getServer().getPlayerList().getPlayer(id);
 				if (invitedPlayer != null) {
-					invitedPlayer.sendSystemMessage(Component.translatable("ftbteams.message.now_allied", getDisplayName()).withStyle(ChatFormatting.GREEN));
+					ServerCompat.sendSystemMessage(invitedPlayer, Component.translatable("ftbteams.message.now_allied", getDisplayName()).withStyle(ChatFormatting.GREEN));
 				}
 			}
 		}
@@ -375,7 +376,7 @@ public class PartyTeam extends AbstractTeam {
 				removedPlayers.add(player);
 				EntityPlayerMP removedPlayer = manager.getServer().getPlayerList().getPlayer(id);
 				if (removedPlayer != null) {
-					removedPlayer.sendSystemMessage(Component.translatable("ftbteams.message.no_longer_allied", getDisplayName()).withStyle(ChatFormatting.GOLD));
+					ServerCompat.sendSystemMessage(removedPlayer, Component.translatable("ftbteams.message.no_longer_allied", getDisplayName()).withStyle(ChatFormatting.GOLD));
 				}
 			}
 		}
@@ -429,7 +430,7 @@ public class PartyTeam extends AbstractTeam {
 	}
 
 	public void kickPlayerForcibly(EntityPlayerMP player) throws CommandSyntaxException {
-		CommandSourceStack stack = player.level().getServer().createCommandSourceStack();
+		CommandSourceStack stack = ServerCompat.server().createCommandSourceStack();
 
 		if (getMembers().size() == 1) {
 			forceDisband(stack);

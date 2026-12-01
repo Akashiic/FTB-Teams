@@ -5,7 +5,6 @@ import de.marhali.json5.Json5Primitive;
 import dev.ftb.mods.ftblibrary.client.config.EditableConfigGroup;
 import dev.ftb.mods.ftblibrary.client.config.editable.EditableConfigValue;
 import dev.ftb.mods.ftblibrary.modern.network.FriendlyByteBuf;
-import dev.ftb.mods.ftblibrary.modern.network.FriendlyByteBuf;
 import net.minecraft.util.ResourceLocation;
 import dev.ftb.mods.ftblibrary.modern.util.Mth;
 import org.jetbrains.annotations.UnknownNullability;
@@ -73,7 +72,7 @@ public class IntProperty extends TeamProperty<Integer> {
 
 	@Override
 	public EditableConfigValue<?> config(EditableConfigGroup config, TeamPropertyValue<Integer> value) {
-		return config.addInt(id.getPath(), value.getValue(), value::setValue, getDefaultValue(), minValue, maxValue);
+		return config.addInt(id.getResourcePath(), value.getValue(), value::setValue, getDefaultValue(), minValue, maxValue);
 	}
 
 	@Override

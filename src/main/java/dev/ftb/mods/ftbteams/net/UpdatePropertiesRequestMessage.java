@@ -1,5 +1,6 @@
 package dev.ftb.mods.ftbteams.net;
 
+import dev.ftb.mods.ftblibrary.modern.server.ServerCompat;
 import dev.ftb.mods.ftblibrary.platform.network.PacketContext;
 import dev.ftb.mods.ftblibrary.platform.network.Server2PlayNetworking;
 import dev.ftb.mods.ftbteams.api.FTBTeamsAPI;
@@ -26,7 +27,7 @@ public record UpdatePropertiesRequestMessage(TeamPropertyCollection properties) 
 					abstractTeam.updatePropertiesFrom(message.properties.copyIf(teamProperty ->
 							teamProperty.isPlayerEditable() && !teamProperty.isHidden())
 					);
-					Server2PlayNetworking.sendToAllPlayers(player.level().getServer(),
+					Server2PlayNetworking.sendToAllPlayers(ServerCompat.server(),
 							new UpdatePropertiesResponseMessage(team.getId(), abstractTeam.getProperties())
 					);
 				}

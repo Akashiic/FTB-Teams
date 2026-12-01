@@ -1,5 +1,6 @@
 package dev.ftb.mods.ftbteams.data;
 
+import dev.ftb.mods.ftblibrary.modern.server.ServerCompat;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import de.marhali.json5.Json5Object;
@@ -85,7 +86,7 @@ public abstract class AbstractTeam extends AbstractTeamBase {
 	}
 
 	void updateCommands(EntityPlayerMP player) {
-		player.level().getServer().getPlayerList().sendPlayerPermissionLevel(player);
+		ServerCompat.server().getPlayerList().sendPlayerPermissionLevel(player);
 	}
 
 	void onPlayerChangeTeam(@Nullable Team prev, UUID player, @Nullable EntityPlayerMP serverPlayer, boolean deleted) {
@@ -264,7 +265,7 @@ public abstract class AbstractTeam extends AbstractTeamBase {
 		component.append(text);
 
 		for (EntityPlayerMP sp : getOnlineMembers()) {
-			sp.sendSystemMessage(component);
+			ServerCompat.sendSystemMessage(sp, component);
 			Server2PlayNetworking.send(sp, new SendMessageResponseMessage(from, text));
 		}
 

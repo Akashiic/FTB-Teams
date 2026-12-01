@@ -106,7 +106,7 @@ public abstract class TeamProperty<T> {
 	}
 
 	public String getTranslationKey(String prefix) {
-		return prefix + "." + id.getResourceDomain() + "." + id.getPath();
+		return prefix + "." + id.getResourceDomain() + "." + id.getResourcePath();
 	}
 
 	/// Deserialize the property's value from a string. This should act as the exact opposite of [#toString(T)],

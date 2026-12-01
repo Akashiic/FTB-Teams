@@ -1,5 +1,6 @@
 package dev.ftb.mods.ftbteams.data;
 
+import dev.ftb.mods.ftblibrary.modern.server.ServerCompat;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import de.marhali.json5.Json5Array;
 import de.marhali.json5.Json5Object;
@@ -366,7 +367,7 @@ public class TeamManagerImpl implements TeamManager {
 
 		ClientTeamManagerImpl manager = ClientTeamManagerImpl.forSyncing(this, Arrays.stream(teams).toList());
 
-		for (EntityPlayerMP player : server.getPlayerList().getPlayers()) {
+		for (EntityPlayerMP player : ServerCompat.players(server)) {
 			getTeamForPlayer(player).ifPresent(selfTeam -> {
 				Server2PlayNetworking.send(player, new SyncTeamsMessage(manager.setSelfTeamId(selfTeam.getTeamId()), selfTeam.getTeamId(), false));
 				if (teams.length > 1) {

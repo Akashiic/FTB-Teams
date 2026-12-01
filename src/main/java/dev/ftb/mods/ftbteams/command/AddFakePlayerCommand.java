@@ -24,7 +24,7 @@ public class AddFakePlayerCommand {
     private static int addFakePlayer(Collection<NameAndId> profiles) {
         if (TeamManagerImpl.INSTANCE != null) {
             for (NameAndId profile : profiles) {
-                TeamManagerImpl.INSTANCE.playerLoggedIn(null, profile.id(), profile.name());
+                TeamManagerImpl.INSTANCE.playerLoggedIn(null, profile.getId(), profile.getName());
             }
             return Command.SINGLE_SUCCESS;
         }

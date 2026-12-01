@@ -6,7 +6,6 @@ import dev.ftb.mods.ftblibrary.client.config.EditableConfigGroup;
 import dev.ftb.mods.ftblibrary.client.config.editable.EditableConfigValue;
 import dev.ftb.mods.ftblibrary.util.NameMap;
 import dev.ftb.mods.ftblibrary.modern.network.FriendlyByteBuf;
-import dev.ftb.mods.ftblibrary.modern.network.FriendlyByteBuf;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
 import dev.ftb.mods.ftblibrary.modern.network.chat.ComponentSerialization;
 import net.minecraft.util.ResourceLocation;
@@ -73,7 +72,7 @@ public class EnumProperty extends TeamProperty<String> {
 
 	@Override
 	public EditableConfigValue<?> config(EditableConfigGroup config, TeamPropertyValue<String> value) {
-		return config.addEnum(id.getPath(), value.getValue(), value::setValue, NameMap.of(getDefaultValue(), values).name(s -> names.getOrDefault(s, Component.literal(s))).create());
+		return config.addEnum(id.getResourcePath(), value.getValue(), value::setValue, NameMap.of(getDefaultValue(), values).name(s -> names.getOrDefault(s, Component.literal(s))).create());
 	}
 
 	@Override

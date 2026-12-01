@@ -3,7 +3,6 @@ package dev.ftb.mods.ftbteams.api.property;
 import dev.ftb.mods.ftblibrary.client.config.EditableConfigGroup;
 import dev.ftb.mods.ftblibrary.client.config.editable.EditableConfigValue;
 import dev.ftb.mods.ftblibrary.modern.network.FriendlyByteBuf;
-import dev.ftb.mods.ftblibrary.modern.network.FriendlyByteBuf;
 import net.minecraft.util.ResourceLocation;
 import org.jspecify.annotations.Nullable;
 
@@ -64,6 +63,6 @@ public class StringProperty extends TeamProperty<String> {
 
 	@Override
 	public EditableConfigValue<?> config(EditableConfigGroup config, TeamPropertyValue<String> value) {
-		return config.addString(id.getPath(), value.getValue(), value::setValue, getDefaultValue(), pattern);
+		return config.addString(id.getResourcePath(), value.getValue(), value::setValue, getDefaultValue(), pattern);
 	}
 }

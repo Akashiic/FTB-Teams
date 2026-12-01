@@ -7,7 +7,6 @@ import dev.ftb.mods.ftblibrary.client.config.EditableConfigGroup;
 import dev.ftb.mods.ftblibrary.client.config.editable.EditableConfigValue;
 import dev.ftb.mods.ftblibrary.client.config.editable.EditableString;
 import dev.ftb.mods.ftblibrary.modern.network.FriendlyByteBuf;
-import dev.ftb.mods.ftblibrary.modern.network.FriendlyByteBuf;
 import net.minecraft.util.ResourceLocation;
 
 import java.util.ArrayList;
@@ -54,7 +53,7 @@ public class StringListProperty extends TeamProperty<List<String>> {
 
     @Override
     public EditableConfigValue<?> config(EditableConfigGroup config, TeamPropertyValue<List<String>> value) {
-        return config.addList(id.getPath(), value.getValue(), new EditableString(), "");
+        return config.addList(id.getResourcePath(), value.getValue(), new EditableString(), "");
     }
 
     @Override

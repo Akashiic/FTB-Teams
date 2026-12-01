@@ -1,5 +1,6 @@
 package dev.ftb.mods.ftbteams.data;
 
+import dev.ftb.mods.ftblibrary.modern.server.ServerCompat;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.ftb.mods.ftblibrary.icon.Color4I;
 import dev.ftb.mods.ftbteams.api.FTBTeamsAPI;
@@ -192,7 +193,7 @@ public abstract class AbstractTeamBase implements Team {
 
 		if (color == null) color = FTBTUtils.randomColor();
 		MinecraftServer server = FTBTeamsAPI.api().getManager().getServer();
-		EntityPlayerMP player = server.getPlayerList().getPlayer(playerId);
+		EntityPlayerMP player = ServerCompat.player(server, playerId);
         try {
             return playerTeam.createParty(playerId, player, FTBTUtils.getDefaultPartyName(server, playerId, player), description, color.rgb(), Set.of());
         } catch (CommandSyntaxException e) {

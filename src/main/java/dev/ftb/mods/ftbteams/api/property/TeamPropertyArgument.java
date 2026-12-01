@@ -1,7 +1,6 @@
 package dev.ftb.mods.ftbteams.api.property;
 
 import dev.ftb.mods.ftblibrary.modern.resources.Identifiers;
-import com.google.gson.JsonObject;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
@@ -11,10 +10,8 @@ import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import dev.ftb.mods.ftblibrary.platform.event.NativeEventPosting;
 import dev.ftb.mods.ftbteams.api.event.CollectTeamPropertiesEvent;
-import net.minecraft.commands.CommandBuildContext;
 import dev.ftb.mods.ftblibrary.modern.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.commands.synchronization.ArgumentTypeInfo;
+import dev.ftb.mods.ftblibrary.modern.commands.SharedSuggestionProvider;
 import dev.ftb.mods.ftblibrary.modern.network.FriendlyByteBuf;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
 import net.minecraft.util.ResourceLocation;
@@ -59,40 +56,6 @@ public class TeamPropertyArgument implements ArgumentType<TeamProperty<?>> {
 			return SharedSuggestionProvider.suggest(map.keySet(), builder);
 		} catch (Exception ex) {
 			return Suggestions.empty();
-		}
-	}
-
-	public static class Info implements ArgumentTypeInfo<TeamPropertyArgument, TeamPropertyArgument.Info.Template> {
-		@Override
-		public void serializeToNetwork(TeamPropertyArgument.Info.Template template, FriendlyByteBuf friendlyByteBuf) {
-
-		}
-
-		@Override
-		public TeamPropertyArgument.Info.Template deserializeFromNetwork(FriendlyByteBuf friendlyByteBuf) {
-			return new Template();
-		}
-
-		@Override
-		public void serializeToJson(TeamPropertyArgument.Info.Template template, JsonObject jsonObject) {
-
-		}
-
-		@Override
-		public TeamPropertyArgument.Info.Template unpack(TeamPropertyArgument argumentType) {
-			return new Template();
-		}
-
-		public final class Template implements ArgumentTypeInfo.Template<TeamPropertyArgument> {
-			@Override
-			public TeamPropertyArgument instantiate(CommandBuildContext commandBuildContext) {
-				return TeamPropertyArgument.create();
-			}
-
-			@Override
-			public ArgumentTypeInfo<TeamPropertyArgument, ?> type() {
-				return Info.this;
-			}
 		}
 	}
 }

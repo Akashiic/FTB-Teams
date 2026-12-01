@@ -1,6 +1,10 @@
 package dev.ftb.mods.ftbteams.command;
 
-import com.google.gson.JsonObject;
+import com.mojang.authlib.GameProfile;
+import net.minecraft.command.PlayerSelector;
+import dev.ftb.mods.ftblibrary.modern.commands.SharedSuggestionProvider;
+import dev.ftb.mods.ftblibrary.modern.commands.arguments.EntityArgument;
+
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
@@ -13,13 +17,7 @@ import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import dev.ftb.mods.ftbteams.api.FTBTeamsAPI;
 import dev.ftb.mods.ftbteams.api.Team;
 import dev.ftb.mods.ftbteams.data.TeamType;
-import net.minecraft.commands.CommandBuildContext;
 import dev.ftb.mods.ftblibrary.modern.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
-import dev.ftb.mods.ftblibrary.modern.commands.arguments.EntityArgument;
-import net.minecraft.commands.arguments.selector.EntitySelector;
-import net.minecraft.commands.arguments.selector.EntitySelectorParser;
-import net.minecraft.commands.synchronization.ArgumentTypeInfo;
 import dev.ftb.mods.ftblibrary.modern.network.FriendlyByteBuf;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -69,10 +67,14 @@ public class TeamArgument implements ArgumentType<TeamArgumentProvider> {
 		this.type = type;
 	}
 
-	private record SelectorProvider(EntitySelector selector) implements TeamArgumentProvider {
+	/** A 1.7.10 player selector ({@code @p}, {@code @a[r=5]}...): it must match one player. */
+	private record SelectorProvider(String selector) implements TeamArgumentProvider {
 		@Override
 		public Team getTeam(CommandSourceStack source) throws CommandSyntaxException {
-			EntityPlayerMP player = selector.findSinglePlayer(source);
+			EntityPlayerMP player = PlayerSelector.matchOnePlayer(source.sender(), selector);
+			if (player == null) {
+				throw EntityArgument.NO_PLAYERS_FOUND.create();
+			}
 			return FTBTeamsAPI.api().getManager().getTeamForPlayer(player)
 					.orElseThrow(() -> TEAM_NOT_FOUND.create(player.getUniqueID()));
 		}
@@ -90,10 +92,11 @@ public class TeamArgument implements ArgumentType<TeamArgumentProvider> {
 				return t.get();
 			}
 
-			return source.getServer().services().nameToIdCache().get(id)
-					.map(NameAndId::id)
-					.map(FTBTeamsAPI.api().getManager()::getTeamForPlayerID)
-					.orElseThrow()
+			GameProfile profile = source.getServer().func_152358_ax().func_152655_a(id);
+			if (profile == null) {
+				throw error();
+			}
+			return FTBTeamsAPI.api().getManager().getTeamForPlayerID(profile.getId())
 					.orElseThrow(this::error);
 		}
 	}
@@ -101,13 +104,7 @@ public class TeamArgument implements ArgumentType<TeamArgumentProvider> {
 	@Override
 	public TeamArgumentProvider parse(StringReader reader) throws CommandSyntaxException {
 		if (reader.canRead() && reader.peek() == '@') {
-			EntitySelector selector = new EntitySelectorParser(reader, true).parse();
-
-			if (selector.includesEntities()) {
-				throw EntityArgument.ERROR_ONLY_PLAYERS_ALLOWED.create();
-			} else {
-				return new SelectorProvider(selector);
-			}
+			return new SelectorProvider(EntityArgument.player().parse(reader));
 		}
 
 		int i = reader.getCursor();
@@ -121,15 +118,11 @@ public class TeamArgument implements ArgumentType<TeamArgumentProvider> {
 
 	@Override
 	public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder builder) {
-		if (commandContext.getSource() instanceof SharedSuggestionProvider) {
-			Stream<String> list = getTeams(commandContext).stream()
-					.filter(t -> type == null || type.matches(t))
-					.map(Team::getShortName)
-					.sorted();
-			return SharedSuggestionProvider.suggest(list, builder);
-		}
-
-		return Suggestions.empty();
+		Stream<String> list = getTeams(commandContext).stream()
+				.filter(t -> type == null || type.matches(t))
+				.map(Team::getShortName)
+				.sorted();
+		return SharedSuggestionProvider.suggest(list, builder);
 	}
 
 	private Collection<Team> getTeams(CommandContext<?> context) {
@@ -140,49 +133,6 @@ public class TeamArgument implements ArgumentType<TeamArgumentProvider> {
 			return api.getClientManager().getTeams();
 		} else {
 			return List.of();
-		}
-	}
-
-	public static class Info implements ArgumentTypeInfo<TeamArgument, Info.Template> {
-		@Override
-		public void serializeToNetwork(Template template, FriendlyByteBuf buf) {
-			buf.writeNullable(template.teamType, FriendlyByteBuf::writeEnum);
-		}
-
-		@Override
-		public Template deserializeFromNetwork(FriendlyByteBuf buf) {
-			return new Template(buf.readNullable(b -> b.readEnum(TeamType.class)));
-		}
-
-		@Override
-		public void serializeToJson(Template template, JsonObject jsonObject) {
-			if (template.teamType != null) {
-				jsonObject.addProperty("type", template.teamType.name());
-			}
-		}
-
-		@Override
-		public Template unpack(TeamArgument argumentType) {
-			return new Template(argumentType.type);
-		}
-
-		public final class Template implements ArgumentTypeInfo.Template<TeamArgument> {
-			@Nullable
-			private final TeamType teamType;
-
-			public Template(@Nullable TeamType teamType) {
-				this.teamType = teamType;
-			}
-
-			@Override
-			public TeamArgument instantiate(CommandBuildContext commandBuildContext) {
-				return TeamArgument.create(teamType);
-			}
-
-			@Override
-			public ArgumentTypeInfo<TeamArgument, ?> type() {
-				return Info.this;
-			}
 		}
 	}
 }

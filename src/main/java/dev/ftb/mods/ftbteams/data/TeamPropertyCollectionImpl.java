@@ -9,7 +9,6 @@ import dev.ftb.mods.ftbteams.api.property.TeamProperty;
 import dev.ftb.mods.ftbteams.api.property.TeamPropertyCollection;
 import dev.ftb.mods.ftbteams.api.property.TeamPropertyType;
 import dev.ftb.mods.ftbteams.api.property.TeamPropertyValue;
-import net.minecraft.IdentifierException;
 import dev.ftb.mods.ftblibrary.modern.network.FriendlyByteBuf;
 import dev.ftb.mods.ftblibrary.modern.network.codec.StreamCodec;
 import net.minecraft.util.ResourceLocation;
@@ -179,7 +178,7 @@ public class TeamPropertyCollectionImpl implements TeamPropertyCollection {
 		Optional<TeamProperty<?>> findProperty(String key) {
 			try {
 				return Optional.ofNullable(byId.get(Identifiers.tryParse(key)));
-			} catch (IdentifierException e) {
+			} catch (IllegalArgumentException e) {
 				return Optional.empty();
 			}
 		}

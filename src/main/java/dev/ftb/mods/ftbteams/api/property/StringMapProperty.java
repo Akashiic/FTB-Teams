@@ -5,7 +5,6 @@ import com.google.common.base.Splitter;
 import de.marhali.json5.Json5Element;
 import de.marhali.json5.Json5Object;
 import dev.ftb.mods.ftblibrary.modern.network.FriendlyByteBuf;
-import dev.ftb.mods.ftblibrary.modern.network.FriendlyByteBuf;
 import net.minecraft.util.ResourceLocation;
 
 import java.util.HashMap;

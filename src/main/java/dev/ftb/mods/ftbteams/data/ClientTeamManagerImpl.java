@@ -208,7 +208,7 @@ public class ClientTeamManagerImpl implements ClientTeamManager {
 
 	private void initSelfDetails(UUID selfTeamID) {
 		selfTeam = teamMap.getOrDefault(selfTeamID, ClientTeam.NONE);
-		UUID userId = Minecraft.getMinecraft().getUser().getProfileId();
+		UUID userId = Minecraft.getMinecraft().getSession().func_148256_e().getId();
 		selfKnownPlayer = knownPlayers.getOrDefault(userId, KnownClientPlayer.NONE);
 		if (selfKnownPlayer == KnownClientPlayer.NONE) {
 			FTBTeams.LOGGER.error("Local player id {} was not found in the known players list [{}]! FTB Teams will not be able to function correctly!",
@@ -221,7 +221,7 @@ public class ClientTeamManagerImpl implements ClientTeamManager {
 		KnownClientPlayer toUpdate = existing.updateFrom(newPlayer);
 
 		knownPlayers.put(toUpdate.id(), newPlayer);
-		if (toUpdate.id().equals(Minecraft.getMinecraft().getUser().getProfileId())) {
+		if (toUpdate.id().equals(Minecraft.getMinecraft().getSession().func_148256_e().getId())) {
 			selfKnownPlayer = newPlayer;
 		}
 

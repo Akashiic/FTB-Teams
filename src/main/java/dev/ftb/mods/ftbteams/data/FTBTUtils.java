@@ -1,5 +1,6 @@
 package dev.ftb.mods.ftbteams.data;
 
+import dev.ftb.mods.ftblibrary.modern.server.ServerCompat;
 import com.mojang.brigadier.tree.CommandNode;
 import dev.ftb.mods.ftblibrary.icon.Color4I;
 import dev.ftb.mods.ftblibrary.math.MathUtils;
@@ -22,7 +23,7 @@ import java.util.UUID;
 public class FTBTUtils {
 	@Nullable
 	public static EntityPlayerMP getPlayerByUUID(MinecraftServer server, @Nullable UUID id) {
-		return id == null || id == Util.NIL_UUID ? null : server.getPlayerList().getPlayer(id);
+		return id == null || id == Util.NIL_UUID ? null : ServerCompat.player(server, id);
 	}
 
 	public static Color4I randomColor() {
@@ -31,7 +32,7 @@ public class FTBTUtils {
 
 	public static boolean canPlayerUseCommand(EntityPlayerMP player, String command) {
 		List<String> parts = Arrays.asList(command.split("\\."));
-		CommandNode<CommandSourceStack> node = player.level().getServer().getCommands().getDispatcher().findNode(parts);
+		CommandNode<CommandSourceStack> node = ServerCompat.server().getCommands().getDispatcher().findNode(parts);
 		return node != null && node.canUse(player.createCommandSourceStack());
 	}
 

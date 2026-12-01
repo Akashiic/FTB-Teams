@@ -1,5 +1,6 @@
 package dev.ftb.mods.ftbteams.net;
 
+import dev.ftb.mods.ftblibrary.modern.server.ServerCompat;
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.ftb.mods.ftblibrary.platform.network.PacketContext;
@@ -81,7 +82,7 @@ public record PlayerGUIOperationMessage(Operation op, List<UUID> targets) implem
                 }
                 case TRANSFER_OWNER -> {
                     if (senderRank.isAtLeast(TeamRank.OWNER)) {
-                        EntityPlayerMP p = sourcePlayer.level().getServer().getPlayerList().getPlayer(targetId);
+                        EntityPlayerMP p = ServerCompat.player(ServerCompat.server(), targetId);
                         if (p != null) {
                             partyTeam.transferOwnership(sourcePlayer.createCommandSourceStack(), p.nameAndId());
                         }
@@ -90,7 +91,7 @@ public record PlayerGUIOperationMessage(Operation op, List<UUID> targets) implem
                 case LEAVE -> partyTeam.leave(sourcePlayer.getUniqueID());
                 case INVITE -> {
                     if (senderRank.isAtLeast(TeamRank.OFFICER)) {
-                        EntityPlayerMP p = sourcePlayer.level().getServer().getPlayerList().getPlayer(targetId);
+                        EntityPlayerMP p = ServerCompat.player(ServerCompat.server(), targetId);
                         if (p != null) {
                             // need the player to be online to receive an invitation
                             partyTeam.invite(sourcePlayer, List.of(p.nameAndId()));
@@ -110,7 +111,7 @@ public record PlayerGUIOperationMessage(Operation op, List<UUID> targets) implem
             }
         } catch (CommandSyntaxException e) {
             // TODO send proper response packet?
-            sourcePlayer.sendSystemMessage(Component.literal(e.getMessage()).withStyle(ChatFormatting.RED));
+            ServerCompat.sendSystemMessage(sourcePlayer, Component.literal(e.getMessage()).withStyle(ChatFormatting.RED));
         }
     }
 

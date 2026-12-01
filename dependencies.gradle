@@ -9,7 +9,9 @@ dependencies {
     compileOnly("de.marhali:json5-java:3.0.0")
     runtimeOnlyNonPublishable("de.marhali:json5-java:3.0.0")
 
+    // Upstream annotations (JSpecify, JetBrains); not needed at runtime.
     compileOnly("org.jspecify:jspecify:1.0.0")
+    compileOnly("org.jetbrains:annotations:24.1.0")
     testCompileOnly("org.jspecify:jspecify:1.0.0")
 
     // GTNHLib downloads these at launch (META-INF/gtnhlib_deps.json); unit tests need them on the classpath.

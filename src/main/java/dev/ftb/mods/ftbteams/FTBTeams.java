@@ -1,5 +1,6 @@
 package dev.ftb.mods.ftbteams;
 
+import dev.ftb.mods.ftblibrary.modern.server.ServerCompat;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import de.marhali.json5.Json5Object;
@@ -125,7 +126,7 @@ public class FTBTeams {
 		if (!wonGame) {
 			ServerConfig.limitedLives().ifPresent(maxLives -> FTBTeamsAPI.api().getManager().getTeamForPlayer(newPlayer).ifPresent(team -> {
 				if (team instanceof PartyTeam partyTeam) {
-					MinecraftServer server = newPlayer.level().getServer();
+					MinecraftServer server = ServerCompat.server();
 					// defer a tick so player is alive again and gets client team syncs
 					server.schedule(new TickTask(server.getTickCount(), () -> {
 						int newLives = partyTeam.getProperty(TeamProperties.LIVES_REMAINING) - 1;
