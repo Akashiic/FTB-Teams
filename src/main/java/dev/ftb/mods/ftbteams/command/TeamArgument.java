@@ -11,7 +11,6 @@ import net.minecraft.entity.player.EntityPlayerMP;
 
 import org.jspecify.annotations.Nullable;
 
-import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
@@ -26,6 +25,8 @@ import dev.ftb.mods.ftblibrary.modern.commands.CommandSourceStack;
 import dev.ftb.mods.ftblibrary.modern.commands.SharedSuggestionProvider;
 import dev.ftb.mods.ftblibrary.modern.commands.arguments.EntityArgument;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
+import dev.ftb.mods.ftblibrary.modern.server.ServerCompat;
+import dev.ftb.mods.ftblibrary.modern.server.players.NameAndId;
 import dev.ftb.mods.ftbteams.api.FTBTeamsAPI;
 import dev.ftb.mods.ftbteams.api.Team;
 import dev.ftb.mods.ftbteams.data.TeamType;
@@ -116,12 +117,9 @@ public class TeamArgument implements ArgumentType<TeamArgumentProvider> {
                 return t.get();
             }
 
-            GameProfile profile = source.getServer()
-                .func_152358_ax()
-                .func_152655_a(id);
-            if (profile == null) {
-                throw error();
-            }
+            // a player name: their team (1.7.10's profile cache refuses blank or odd names with an exception)
+            NameAndId profile = ServerCompat.cachedProfile(source.getServer(), id)
+                .orElseThrow(this::error);
             return FTBTeamsAPI.api()
                 .getManager()
                 .getTeamForPlayerID(profile.getId())
