@@ -1,17 +1,23 @@
 package dev.ftb.mods.ftbteams.api;
 
-import dev.ftb.mods.ftblibrary.icon.Color4I;
-import dev.ftb.mods.ftbteams.api.property.TeamProperties;
-import dev.ftb.mods.ftbteams.api.property.TeamProperty;
-import dev.ftb.mods.ftbteams.api.property.TeamPropertyCollection;
-import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
-import net.minecraft.server.MinecraftServer;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
 import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.server.MinecraftServer;
+
 import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
+import dev.ftb.mods.ftblibrary.icon.Color4I;
+import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
+import dev.ftb.mods.ftbteams.api.property.TeamProperty;
+import dev.ftb.mods.ftbteams.api.property.TeamPropertyCollection;
 
 public interface Team {
+
     /// Get the unique ID for this team. For player teams, this is a valid player UUID. For party or server teams,
     /// this is a random UUID assigned when the team was created.
     ///
@@ -27,7 +33,7 @@ public interface Team {
 
     /// Get the shortened team name, which is the team's display name, as returned by
     ///
-    ///     `team.getProperty(TeamProperties.DISPLAY_NAME)`
+    /// `team.getProperty(TeamProperties.DISPLAY_NAME)`
     ///
     /// followed by a '#', then by the first 8 characters of the team's full UUID, as returned by [#getId()].
     ///
@@ -39,7 +45,8 @@ public interface Team {
 
     /// Get the unique player ID for the team's owner.
     ///
-    /// @return the owner's ID; a valid player UUID or [net.minecraft.util.Util#NIL_UUID] representing the server console
+    /// @return the owner's ID; a valid player UUID or [net.minecraft.util.Util#NIL_UUID] representing the server
+    /// console
     UUID getOwner();
 
     /// Retrieve a collection of all this team's known properties.
@@ -106,7 +113,7 @@ public interface Team {
     /// Send a team message to this team. This is a no-op if called on a client-side team.
     ///
     /// @param senderId UUID of the player sending the message
-    /// @param message  the message text
+    /// @param message the message text
     void sendMessage(UUID senderId, String message);
 
     /// Send a team message to this team. This is a no-op if called on a client-side team.
@@ -125,7 +132,7 @@ public interface Team {
     ///
     /// @param minRank the minimum rank to include (pass `TeamRank.NONE` to include everyone)
     /// @return a map of member ID's to their rank
-    Map<UUID,TeamRank> getPlayersByRank(TeamRank minRank);
+    Map<UUID, TeamRank> getPlayersByRank(TeamRank minRank);
 
     /// Get a set of the UUID's for all team members.
     ///
@@ -184,8 +191,9 @@ public interface Team {
     /// @param <T> the property type
     <T> void syncOnePropertyToAll(MinecraftServer server, TeamProperty<T> property, T value);
 
-    /// Synchronise the value of one team property for this team to all online players on this team. This method does nothing
-    ///  if called on the client.
+    /// Synchronise the value of one team property for this team to all online players on this team. This method does
+    /// nothing
+    /// if called on the client.
     ///
     /// @param property the property to sync
     /// @param value the value to sync

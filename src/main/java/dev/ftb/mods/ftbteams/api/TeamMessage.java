@@ -1,8 +1,8 @@
 package dev.ftb.mods.ftbteams.api;
 
-import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
-
 import java.util.UUID;
+
+import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
 
 /// Represents a message sent via the team chat. Could be from a player, or a system message.
 ///
@@ -10,6 +10,7 @@ import java.util.UUID;
 /// the timestamp will be automatically set to the value of [System#currentTimeMillis()].
 ///
 public interface TeamMessage {
+
     /// The sender's ID. System messages use a sender ID of [net.minecraft.util.Util#NIL_UUID].
     ///
     /// @return the sender's ID

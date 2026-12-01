@@ -1,5 +1,13 @@
 package dev.ftb.mods.ftbteams.api.property;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Supplier;
+
+import net.minecraft.util.ResourceLocation;
+
 import de.marhali.json5.Json5Array;
 import de.marhali.json5.Json5Element;
 import de.marhali.json5.Json5Primitive;
@@ -7,15 +15,9 @@ import dev.ftb.mods.ftblibrary.client.config.EditableConfigGroup;
 import dev.ftb.mods.ftblibrary.client.config.editable.EditableConfigValue;
 import dev.ftb.mods.ftblibrary.client.config.editable.EditableString;
 import dev.ftb.mods.ftblibrary.modern.network.FriendlyByteBuf;
-import net.minecraft.util.ResourceLocation;
-
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Optional;
-import java.util.function.Supplier;
 
 public class StringListProperty extends TeamProperty<List<String>> {
+
     public StringListProperty(ResourceLocation id, Supplier<List<String>> def) {
         super(id, def);
     }
@@ -36,9 +38,13 @@ public class StringListProperty extends TeamProperty<List<String>> {
     @Override
     public Optional<List<String>> fromString(String string) {
         return string.length() > 2 && string.startsWith("[") && string.endsWith("]") ?
-                // the "new ArrayList(...)" part is important here!
-                Optional.of(new ArrayList<>(Arrays.asList(string.substring(1, string.length() - 1).split("\t")))) :
-                Optional.empty();
+        // the "new ArrayList(...)" part is important here!
+            Optional.of(
+                new ArrayList<>(
+                    Arrays.asList(
+                        string.substring(1, string.length() - 1)
+                            .split("\t"))))
+            : Optional.empty();
     }
 
     @Override
@@ -58,13 +64,19 @@ public class StringListProperty extends TeamProperty<List<String>> {
 
     @Override
     public Json5Element toJson(List<String> value) {
-        return value.stream().map(Json5Primitive::fromString).collect(Json5Array::new, Json5Array::add, Json5Array::addAll);
+        return value.stream()
+            .map(Json5Primitive::fromString)
+            .collect(Json5Array::new, Json5Array::add, Json5Array::addAll);
     }
 
     @Override
     public Optional<List<String>> fromJson(Json5Element json) {
         if (json instanceof Json5Array a) {
-            return Optional.of(a.asList().stream().map(Json5Element::getAsString).toList());
+            return Optional.of(
+                a.asList()
+                    .stream()
+                    .map(Json5Element::getAsString)
+                    .toList());
         } else {
             return Optional.empty();
         }

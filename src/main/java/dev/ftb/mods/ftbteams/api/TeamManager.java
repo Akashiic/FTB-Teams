@@ -1,21 +1,25 @@
 package dev.ftb.mods.ftbteams.api;
 
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import dev.ftb.mods.ftblibrary.icon.Color4I;
-import dev.ftb.mods.ftblibrary.modern.commands.CommandSourceStack;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.entity.player.EntityPlayerMP;
-import org.jetbrains.annotations.ApiStatus;
-import org.jetbrains.annotations.Nullable;
-
 import java.util.Collection;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
+import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.server.MinecraftServer;
+
+import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.Nullable;
+
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+
+import dev.ftb.mods.ftblibrary.icon.Color4I;
+import dev.ftb.mods.ftblibrary.modern.commands.CommandSourceStack;
+
 /// Top-level interface for querying team data on the server. Retrieve an instance of this via
 /// [FTBTeamsAPI.API#getManager()].
 public interface TeamManager {
+
     /// Convenience method to get the current Minecraft server.
     ///
     /// @return the server
@@ -89,7 +93,8 @@ public interface TeamManager {
     /// @return the new party team
     /// @throws CommandSyntaxException if there was any kind of failure creating the team,
     /// most commonly that the player is already in a party
-    Team createPartyTeam(EntityPlayerMP player, String name, @Nullable String description, @Nullable Color4I color) throws CommandSyntaxException;
+    Team createPartyTeam(EntityPlayerMP player, String name, @Nullable String description, @Nullable Color4I color)
+        throws CommandSyntaxException;
 
     /// Attempt to create a server team for the given command source stack.
     ///
@@ -101,11 +106,13 @@ public interface TeamManager {
     /// @return the new server team
     /// @throws CommandSyntaxException if there was any kind of failure creating the team,
     /// most commonly that a team with the given UUID already exists
-    Team createServerTeam(CommandSourceStack commandSourceStack, String name, @Nullable String description, @Nullable Color4I color, @Nullable UUID teamUUID) throws CommandSyntaxException;
+    Team createServerTeam(CommandSourceStack commandSourceStack, String name, @Nullable String description,
+        @Nullable Color4I color, @Nullable UUID teamUUID) throws CommandSyntaxException;
 
     /// See [#createServerTeam(CommandSourceStack, String, String, Color4I, UUID)]. This variant passes a null UUID,
     /// indicating that a random UUID should be used for the new server team ID.
-    default Team createServerTeam(CommandSourceStack commandSourceStack, String name, @Nullable String description, @Nullable Color4I color) throws CommandSyntaxException {
+    default Team createServerTeam(CommandSourceStack commandSourceStack, String name, @Nullable String description,
+        @Nullable Color4I color) throws CommandSyntaxException {
         return createServerTeam(commandSourceStack, name, description, color, null);
     }
 

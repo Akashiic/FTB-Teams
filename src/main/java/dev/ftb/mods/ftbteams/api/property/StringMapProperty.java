@@ -1,12 +1,5 @@
 package dev.ftb.mods.ftbteams.api.property;
 
-import com.google.common.base.Joiner;
-import com.google.common.base.Splitter;
-import de.marhali.json5.Json5Element;
-import de.marhali.json5.Json5Object;
-import dev.ftb.mods.ftblibrary.modern.network.FriendlyByteBuf;
-import net.minecraft.util.ResourceLocation;
-
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -14,15 +7,25 @@ import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-public class StringMapProperty<T> extends TeamProperty<Map<String,T>> {
+import net.minecraft.util.ResourceLocation;
+
+import com.google.common.base.Joiner;
+import com.google.common.base.Splitter;
+
+import de.marhali.json5.Json5Element;
+import de.marhali.json5.Json5Object;
+import dev.ftb.mods.ftblibrary.modern.network.FriendlyByteBuf;
+
+public class StringMapProperty<T> extends TeamProperty<Map<String, T>> {
+
     private final TeamPropertyType<Map<String, T>> propType;
-    private final Function<String,T> fromString;
+    private final Function<String, T> fromString;
     private final BiConsumer<FriendlyByteBuf, T> toNet;
     private final Function<FriendlyByteBuf, T> fromNet;
 
-    protected StringMapProperty(ResourceLocation id, Supplier<Map<String, T>> defaultValue, TeamPropertyType<Map<String, T>> propType,
-                                Function<String,T> fromString, BiConsumer<FriendlyByteBuf,T> toNet, Function<FriendlyByteBuf,T> fromNet)
-    {
+    protected StringMapProperty(ResourceLocation id, Supplier<Map<String, T>> defaultValue,
+        TeamPropertyType<Map<String, T>> propType, Function<String, T> fromString, BiConsumer<FriendlyByteBuf, T> toNet,
+        Function<FriendlyByteBuf, T> fromNet) {
         super(id, defaultValue);
         this.propType = propType;
         this.fromString = fromString;
@@ -38,9 +41,11 @@ public class StringMapProperty<T> extends TeamProperty<Map<String,T>> {
     @Override
     public Optional<Map<String, T>> fromString(String string) {
         try {
-            Map<String,T> res = new HashMap<>();
-            Splitter.on(",").withKeyValueSeparator("=").split(string)
-                    .forEach((k, v) -> res.put(k, fromString.apply(v)));
+            Map<String, T> res = new HashMap<>();
+            Splitter.on(",")
+                .withKeyValueSeparator("=")
+                .split(string)
+                .forEach((k, v) -> res.put(k, fromString.apply(v)));
             return Optional.of(res);
         } catch (IllegalArgumentException e) {
             return Optional.empty();
@@ -49,7 +54,9 @@ public class StringMapProperty<T> extends TeamProperty<Map<String,T>> {
 
     @Override
     public String toString(Map<String, T> value) {
-        return Joiner.on(",").withKeyValueSeparator("=").join(value);
+        return Joiner.on(",")
+            .withKeyValueSeparator("=")
+            .join(value);
     }
 
     @Override
@@ -67,8 +74,9 @@ public class StringMapProperty<T> extends TeamProperty<Map<String,T>> {
     @Override
     public Optional<Map<String, T>> fromJson(Json5Element json) {
         if (json instanceof Json5Object o) {
-            Map<String,T> res = new HashMap<>();
-            o.asMap().forEach((k, v) -> res.put(k, fromString.apply(v.getAsString())));
+            Map<String, T> res = new HashMap<>();
+            o.asMap()
+                .forEach((k, v) -> res.put(k, fromString.apply(v.getAsString())));
             return Optional.of(res);
         } else {
             return Optional.empty();
@@ -85,13 +93,20 @@ public class StringMapProperty<T> extends TeamProperty<Map<String,T>> {
         buf.writeMap(value, FriendlyByteBuf::writeUtf, toNet::accept);
     }
 
-    protected static <T> Map<String,T> mapFromNetwork(FriendlyByteBuf buf, Function<FriendlyByteBuf,T> fromNet) {
+    protected static <T> Map<String, T> mapFromNetwork(FriendlyByteBuf buf, Function<FriendlyByteBuf, T> fromNet) {
         return buf.readMap(FriendlyByteBuf::readUtf, fromNet::apply);
     }
 
     public static class ToInteger extends StringMapProperty<Integer> {
+
         public ToInteger(ResourceLocation id, Map<String, Integer> defaultValue) {
-            super(id, () -> defaultValue, TeamPropertyType.INT_MAP, Integer::parseInt, FriendlyByteBuf::writeVarInt, FriendlyByteBuf::readVarInt);
+            super(
+                id,
+                () -> defaultValue,
+                TeamPropertyType.INT_MAP,
+                Integer::parseInt,
+                FriendlyByteBuf::writeVarInt,
+                FriendlyByteBuf::readVarInt);
         }
 
         static ToInteger fromNetwork(ResourceLocation id, FriendlyByteBuf buf) {
@@ -100,8 +115,15 @@ public class StringMapProperty<T> extends TeamProperty<Map<String,T>> {
     }
 
     public static class ToBoolean extends StringMapProperty<Boolean> {
+
         public ToBoolean(ResourceLocation id, Map<String, Boolean> defaultValue) {
-            super(id, () -> defaultValue, TeamPropertyType.BOOL_MAP, Boolean::parseBoolean, FriendlyByteBuf::writeBoolean, FriendlyByteBuf::readBoolean);
+            super(
+                id,
+                () -> defaultValue,
+                TeamPropertyType.BOOL_MAP,
+                Boolean::parseBoolean,
+                FriendlyByteBuf::writeBoolean,
+                FriendlyByteBuf::readBoolean);
         }
 
         static ToBoolean fromNetwork(ResourceLocation id, FriendlyByteBuf buf) {
@@ -110,8 +132,15 @@ public class StringMapProperty<T> extends TeamProperty<Map<String,T>> {
     }
 
     public static class ToString extends StringMapProperty<String> {
+
         public ToString(ResourceLocation id, Map<String, String> defaultValue) {
-            super(id, () -> defaultValue, TeamPropertyType.STRING_MAP, Function.identity(), FriendlyByteBuf::writeUtf, FriendlyByteBuf::readUtf);
+            super(
+                id,
+                () -> defaultValue,
+                TeamPropertyType.STRING_MAP,
+                Function.identity(),
+                FriendlyByteBuf::writeUtf,
+                FriendlyByteBuf::readUtf);
         }
 
         static ToString fromNetwork(ResourceLocation id, FriendlyByteBuf buf) {

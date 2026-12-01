@@ -1,5 +1,13 @@
 package dev.ftb.mods.ftbteams;
 
+import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+import net.minecraft.entity.player.EntityPlayerMP;
+
+import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
 import dev.ftb.mods.ftbteams.api.FTBTeamsAPI;
 import dev.ftb.mods.ftbteams.api.PartyCreationValidator;
 import dev.ftb.mods.ftbteams.api.TeamMessage;
@@ -7,15 +15,9 @@ import dev.ftb.mods.ftbteams.api.client.ClientTeamManager;
 import dev.ftb.mods.ftbteams.data.ClientTeamManagerImpl;
 import dev.ftb.mods.ftbteams.data.TeamManagerImpl;
 import dev.ftb.mods.ftbteams.data.TeamMessageImpl;
-import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
-import net.minecraft.entity.player.EntityPlayerMP;
-
-import java.util.List;
-import java.util.Objects;
-import java.util.UUID;
-import java.util.concurrent.CopyOnWriteArrayList;
 
 public enum FTBTeamsAPIImpl implements FTBTeamsAPI.API {
+
     INSTANCE;
 
     private final List<PartyCreationValidator> creationValidators = new CopyOnWriteArrayList<>();
@@ -32,7 +34,8 @@ public enum FTBTeamsAPIImpl implements FTBTeamsAPI.API {
 
     @Override
     public boolean isClientManagerLoaded() {
-        return ClientTeamManagerImpl.getInstance().isValid();
+        return ClientTeamManagerImpl.getInstance()
+            .isValid();
     }
 
     @Override

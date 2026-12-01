@@ -1,30 +1,36 @@
 package dev.ftb.mods.ftbteams.client.gui;
 
-import com.mojang.authlib.GameProfile;
-import dev.ftb.mods.ftblibrary.client.gui.GuiHelper;
-import dev.ftb.mods.ftblibrary.client.gui.input.MouseButton;
-import dev.ftb.mods.ftblibrary.client.gui.layout.WidgetLayout;
-import dev.ftb.mods.ftblibrary.client.gui.theme.NordColors;
-import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
-import dev.ftb.mods.ftblibrary.client.gui.widget.*;
-import dev.ftb.mods.ftblibrary.client.icon.IconHelper;
-import dev.ftb.mods.ftblibrary.icon.Icon;
-import dev.ftb.mods.ftblibrary.icon.Icons;
-import dev.ftb.mods.ftbteams.api.FTBTeamsAPI;
-import dev.ftb.mods.ftbteams.api.client.KnownClientPlayer;
-import dev.ftb.mods.ftblibrary.modern.ChatFormatting;
-import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
-import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
-import dev.ftb.mods.ftblibrary.modern.network.chat.Style;
+import static dev.ftb.mods.ftblibrary.client.gui.theme.NordColors.*;
 
 import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import static dev.ftb.mods.ftblibrary.client.gui.theme.NordColors.*;
+import com.mojang.authlib.GameProfile;
 
+import dev.ftb.mods.ftblibrary.client.gui.GuiHelper;
+import dev.ftb.mods.ftblibrary.client.gui.input.MouseButton;
+import dev.ftb.mods.ftblibrary.client.gui.layout.WidgetLayout;
+import dev.ftb.mods.ftblibrary.client.gui.theme.NordColors;
+import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
+import dev.ftb.mods.ftblibrary.client.gui.widget.BaseScreen;
+import dev.ftb.mods.ftblibrary.client.gui.widget.Button;
+import dev.ftb.mods.ftblibrary.client.gui.widget.NordButton;
+import dev.ftb.mods.ftblibrary.client.gui.widget.Panel;
+import dev.ftb.mods.ftblibrary.client.gui.widget.SimpleButton;
+import dev.ftb.mods.ftblibrary.client.gui.widget.TextField;
+import dev.ftb.mods.ftblibrary.client.icon.IconHelper;
+import dev.ftb.mods.ftblibrary.icon.Icon;
+import dev.ftb.mods.ftblibrary.icon.Icons;
+import dev.ftb.mods.ftblibrary.modern.ChatFormatting;
+import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
+import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
+import dev.ftb.mods.ftblibrary.modern.network.chat.Style;
+import dev.ftb.mods.ftbteams.api.FTBTeamsAPI;
+import dev.ftb.mods.ftbteams.api.client.KnownClientPlayer;
 
 public abstract class BaseInvitationScreen extends BaseScreen implements InvitationSetup {
+
     protected final Set<KnownClientPlayer> available;
     protected final Set<GameProfile> invites = new HashSet<>();
     private final Panel playerPanel;
@@ -35,11 +41,19 @@ public abstract class BaseInvitationScreen extends BaseScreen implements Invitat
     public BaseInvitationScreen(Component title) {
         this.title = title;
 
-        this.available = FTBTeamsAPI.api().getClientManager().knownClientPlayers().stream()
-                .filter(this::shouldIncludePlayer)
-                .collect(Collectors.toSet());
+        this.available = FTBTeamsAPI.api()
+            .getClientManager()
+            .knownClientPlayers()
+            .stream()
+            .filter(this::shouldIncludePlayer)
+            .collect(Collectors.toSet());
 
-        closeButton = new SimpleButton(this, Component.translatable("gui.cancel"), Icons.CANCEL.withTint(SNOW_STORM_2), (_, _) -> closeGui()) {
+        closeButton = new SimpleButton(
+            this,
+            Component.translatable("gui.cancel"),
+            Icons.CANCEL.withTint(SNOW_STORM_2),
+            (_, _) -> closeGui()) {
+
             @Override
             public void draw(GuiGraphics graphics, Theme theme, int x, int y, int w, int h) {
                 drawIcon(graphics, theme, x, y, w, h);
@@ -64,7 +78,13 @@ public abstract class BaseInvitationScreen extends BaseScreen implements Invitat
     public void drawBackground(GuiGraphics graphics, Theme theme, int x, int y, int w, int h) {
         GuiHelper.drawHollowRect(graphics, x, y, w, h, POLAR_NIGHT_0, true);
         IconHelper.renderIcon(POLAR_NIGHT_0, graphics, x + 1, y + 1, w - 2, h - 2);
-        IconHelper.renderIcon(POLAR_NIGHT_1, graphics, x + playerPanel.posX, y + playerPanel.posY, playerPanel.width, playerPanel.height);
+        IconHelper.renderIcon(
+            POLAR_NIGHT_1,
+            graphics,
+            x + playerPanel.posX,
+            y + playerPanel.posY,
+            playerPanel.width,
+            playerPanel.height);
         IconHelper.renderIcon(POLAR_NIGHT_0, graphics, x + 1, y + h - 20, w - 2, 18);
     }
 
@@ -102,6 +122,7 @@ public abstract class BaseInvitationScreen extends BaseScreen implements Invitat
     }
 
     private class PlayerButtonPanel extends Panel {
+
         public PlayerButtonPanel() {
             super(BaseInvitationScreen.this);
         }
@@ -109,7 +130,11 @@ public abstract class BaseInvitationScreen extends BaseScreen implements Invitat
         @Override
         public void addWidgets() {
             if (available.isEmpty()) {
-                add(new TextField(this).setText(Component.translatable("ftbteams.gui.no_players").withStyle(ChatFormatting.ITALIC)).addFlags(Theme.CENTERED));
+                add(
+                    new TextField(this).setText(
+                        Component.translatable("ftbteams.gui.no_players")
+                            .withStyle(ChatFormatting.ITALIC))
+                        .addFlags(Theme.CENTERED));
             } else {
                 available.forEach(player -> add(new InvitedButton(this, BaseInvitationScreen.this, player)));
             }
@@ -128,12 +153,14 @@ public abstract class BaseInvitationScreen extends BaseScreen implements Invitat
     }
 
     protected abstract class ExecuteButton extends NordButton {
+
         private final Component titleDark;
         private final Runnable callback;
 
         public ExecuteButton(Component txt, Icon icon, Runnable callback) {
             super(BaseInvitationScreen.this, txt, icon);
-            this.titleDark = title.copy().withStyle(Style.EMPTY.withColor(POLAR_NIGHT_0.rgb()));
+            this.titleDark = title.copy()
+                .withStyle(Style.EMPTY.withColor(POLAR_NIGHT_0.rgb()));
             this.callback = callback;
         }
 

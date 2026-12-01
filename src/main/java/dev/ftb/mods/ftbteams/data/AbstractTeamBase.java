@@ -1,8 +1,27 @@
 package dev.ftb.mods.ftbteams.data;
 
-import dev.ftb.mods.ftblibrary.modern.server.ServerCompat;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.server.MinecraftServer;
+
+import org.jspecify.annotations.Nullable;
+
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+
 import dev.ftb.mods.ftblibrary.icon.Color4I;
+import dev.ftb.mods.ftblibrary.modern.network.chat.ClickEvent;
+import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
+import dev.ftb.mods.ftblibrary.modern.network.chat.HoverEvent;
+import dev.ftb.mods.ftblibrary.modern.network.chat.Style;
+import dev.ftb.mods.ftblibrary.modern.server.ServerCompat;
 import dev.ftb.mods.ftbteams.api.FTBTeamsAPI;
 import dev.ftb.mods.ftbteams.api.Team;
 import dev.ftb.mods.ftbteams.api.TeamMessage;
@@ -10,240 +29,245 @@ import dev.ftb.mods.ftbteams.api.TeamRank;
 import dev.ftb.mods.ftbteams.api.property.TeamProperties;
 import dev.ftb.mods.ftbteams.api.property.TeamProperty;
 import dev.ftb.mods.ftbteams.api.property.TeamPropertyCollection;
-import dev.ftb.mods.ftblibrary.modern.network.chat.ClickEvent;
-import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
-import dev.ftb.mods.ftblibrary.modern.network.chat.HoverEvent;
-import dev.ftb.mods.ftblibrary.modern.network.chat.Style;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.entity.player.EntityPlayerMP;
-import org.jspecify.annotations.Nullable;
-
-import java.util.*;
 
 /// Base class for all teams, client and server side
 public abstract class AbstractTeamBase implements Team {
-	protected final UUID id;
-	protected final TeamPropertyCollectionImpl properties;
-	protected final Map<UUID, TeamRank> ranks;
-	protected final List<TeamMessage> messageHistory;
-	private boolean valid;
 
-	protected AbstractTeamBase(UUID id) {
-		this(id, new TeamPropertyCollectionImpl());
-	}
+    protected final UUID id;
+    protected final TeamPropertyCollectionImpl properties;
+    protected final Map<UUID, TeamRank> ranks;
+    protected final List<TeamMessage> messageHistory;
+    private boolean valid;
 
-	protected AbstractTeamBase(UUID id, TeamPropertyCollection properties) {
-		this.id = id;
-		this.properties = properties instanceof TeamPropertyCollectionImpl p ? p : new TeamPropertyCollectionImpl();
-		ranks = new HashMap<>();
-		messageHistory = new LinkedList<>();
-		valid = true;
-	}
+    protected AbstractTeamBase(UUID id) {
+        this(id, new TeamPropertyCollectionImpl());
+    }
 
-	@Override
-	public UUID getId() {
-		return id;
-	}
+    protected AbstractTeamBase(UUID id, TeamPropertyCollection properties) {
+        this.id = id;
+        this.properties = properties instanceof TeamPropertyCollectionImpl p ? p : new TeamPropertyCollectionImpl();
+        ranks = new HashMap<>();
+        messageHistory = new LinkedList<>();
+        valid = true;
+    }
 
-	@Override
-	public UUID getTeamId() {
-		return id;
-	}
+    @Override
+    public UUID getId() {
+        return id;
+    }
 
-	@Override
-	public TeamPropertyCollection getProperties() {
-		return properties;
-	}
+    @Override
+    public UUID getTeamId() {
+        return id;
+    }
 
-	public abstract TeamType getType();
+    @Override
+    public TeamPropertyCollection getProperties() {
+        return properties;
+    }
 
-	@Override
-	public int hashCode() {
-		return id.hashCode();
-	}
+    public abstract TeamType getType();
 
-	@Override
-	public boolean equals(Object o) {
-		if (o == this) {
-			return true;
-		} else if (o instanceof AbstractTeam) {
-			return id.equals(((AbstractTeam) o).getId());
-		}
+    @Override
+    public int hashCode() {
+        return id.hashCode();
+    }
 
-		return false;
-	}
+    @Override
+    public boolean equals(Object o) {
+        if (o == this) {
+            return true;
+        } else if (o instanceof AbstractTeam) {
+            return id.equals(((AbstractTeam) o).getId());
+        }
 
-	@Override
-	public String toString() {
-		return getShortName();
-	}
+        return false;
+    }
 
-	@Override
-	public <T> T getProperty(TeamProperty<T> property) {
-		return properties.get(property);
-	}
+    @Override
+    public String toString() {
+        return getShortName();
+    }
 
-	@Override
-	public <T> void setProperty(TeamProperty<T> property, T value) {
-		properties.set(property, value);
-		markDirty();
-	}
+    @Override
+    public <T> T getProperty(TeamProperty<T> property) {
+        return properties.get(property);
+    }
 
-	public String getDisplayName() {
-		return getProperty(TeamProperties.DISPLAY_NAME);
-	}
+    @Override
+    public <T> void setProperty(TeamProperty<T> property, T value) {
+        properties.set(property, value);
+        markDirty();
+    }
 
-	public String getDescription() {
-		return getProperty(TeamProperties.DESCRIPTION);
-	}
+    public String getDisplayName() {
+        return getProperty(TeamProperties.DISPLAY_NAME);
+    }
 
-	public int getColor() {
-		return getProperty(TeamProperties.COLOR).rgb();
-	}
+    public String getDescription() {
+        return getProperty(TeamProperties.DESCRIPTION);
+    }
 
-	public boolean isFreeToJoin() {
-		return getProperty(TeamProperties.FREE_TO_JOIN);
-	}
+    public int getColor() {
+        return getProperty(TeamProperties.COLOR).rgb();
+    }
 
-	public int getMaxMessageHistorySize() {
-		return getProperty(TeamProperties.MAX_MSG_HISTORY_SIZE);
-	}
+    public boolean isFreeToJoin() {
+        return getProperty(TeamProperties.FREE_TO_JOIN);
+    }
 
-	@Override
-	public String getShortName() {
-		String s = getDisplayName().replaceAll("\\W", "_");
-		return (s.length() > 50 ? s.substring(0, 50) : s) + "#" + getId().toString().substring(0, 8);
-	}
+    public int getMaxMessageHistorySize() {
+        return getProperty(TeamProperties.MAX_MSG_HISTORY_SIZE);
+    }
 
-	@Override
-	public Component getName() {
-        return Component.literal(getDisplayName()).withStyle(Style.EMPTY
-                .withColor(getType().getColor())
-                .withClickEvent(new ClickEvent.RunCommand("/ftbteams info " + getShortName()))
-                .withHoverEvent(new HoverEvent.ShowText(Component.translatable("ftbteams.click_show_info")))
-        );
-	}
+    @Override
+    public String getShortName() {
+        String s = getDisplayName().replaceAll("\\W", "_");
+        return (s.length() > 50 ? s.substring(0, 50) : s) + "#"
+            + getId().toString()
+                .substring(0, 8);
+    }
 
-	@Override
-	public Component getColoredName() {
+    @Override
+    public Component getName() {
         return Component.literal(getDisplayName())
-                .withStyle(getProperty(TeamProperties.COLOR).toStyle()
-                .withClickEvent(new ClickEvent.RunCommand("/ftbteams info " + getShortName()))
-                .withHoverEvent(new HoverEvent.ShowText(Component.translatable("ftbteams.click_show_info")))
-        );
-	}
+            .withStyle(
+                Style.EMPTY.withColor(getType().getColor())
+                    .withClickEvent(new ClickEvent.RunCommand("/ftbteams info " + getShortName()))
+                    .withHoverEvent(new HoverEvent.ShowText(Component.translatable("ftbteams.click_show_info"))));
+    }
 
-	@Override
-	public void markDirty() {
-	}
+    @Override
+    public Component getColoredName() {
+        return Component.literal(getDisplayName())
+            .withStyle(
+                getProperty(TeamProperties.COLOR).toStyle()
+                    .withClickEvent(new ClickEvent.RunCommand("/ftbteams info " + getShortName()))
+                    .withHoverEvent(new HoverEvent.ShowText(Component.translatable("ftbteams.click_show_info"))));
+    }
 
-	@Override
-	public TeamRank getRankForPlayer(UUID playerId) {
-		TeamRank rank = ranks.get(playerId);
-		if (rank != null) {
-			return rank;
-		}
+    @Override
+    public void markDirty() {}
 
-		return isFreeToJoin() ? TeamRank.INVITED : TeamRank.NONE;
+    @Override
+    public TeamRank getRankForPlayer(UUID playerId) {
+        TeamRank rank = ranks.get(playerId);
+        if (rank != null) {
+            return rank;
+        }
 
-	}
+        return isFreeToJoin() ? TeamRank.INVITED : TeamRank.NONE;
 
-	public boolean isMember(UUID uuid) {
-		return getRankForPlayer(uuid).isMemberOrBetter();
-	}
+    }
 
-	@Override
-	public Map<UUID, TeamRank> getPlayersByRank(TeamRank minRank) {
-		if (minRank == TeamRank.NONE) {
-			return Collections.unmodifiableMap(ranks);
-		}
+    public boolean isMember(UUID uuid) {
+        return getRankForPlayer(uuid).isMemberOrBetter();
+    }
 
-		Map<UUID, TeamRank> map = new HashMap<>();
-		ranks.forEach((id, rank) -> {
-			if (rank.isAtLeast(minRank)) {
-				map.put(id, rank);
-			}
-		});
+    @Override
+    public Map<UUID, TeamRank> getPlayersByRank(TeamRank minRank) {
+        if (minRank == TeamRank.NONE) {
+            return Collections.unmodifiableMap(ranks);
+        }
 
-		return Collections.unmodifiableMap(map);
-	}
+        Map<UUID, TeamRank> map = new HashMap<>();
+        ranks.forEach((id, rank) -> {
+            if (rank.isAtLeast(minRank)) {
+                map.put(id, rank);
+            }
+        });
 
-	@Override
-	public String getTypeTranslationKey() {
-		return "ftbteams.team_type." + getType().getSerializedName();
-	}
+        return Collections.unmodifiableMap(map);
+    }
 
-	@Override
-	public Set<UUID> getMembers() {
-		return getPlayersByRank(TeamRank.MEMBER).keySet();
-	}
+    @Override
+    public String getTypeTranslationKey() {
+        return "ftbteams.team_type." + getType().getSerializedName();
+    }
 
-	@Override
-	public Team createParty(String description, @Nullable Color4I color) {
-		if (!(this instanceof PlayerTeam playerTeam)) {
-			throw new IllegalStateException("team is not a player team: " + getTeamId());
-		}
+    @Override
+    public Set<UUID> getMembers() {
+        return getPlayersByRank(TeamRank.MEMBER).keySet();
+    }
 
-		UUID playerId = playerTeam.getId();
-		FTBTeamsAPI.api().getManager().getTeamForPlayerID(playerId).ifPresent(team -> {
-			if (team instanceof PartyTeam) {
-				throw new IllegalStateException("player " + playerId + " is already in a party team: " + team.getTeamId());
-			}
-		});
+    @Override
+    public Team createParty(String description, @Nullable Color4I color) {
+        if (!(this instanceof PlayerTeam playerTeam)) {
+            throw new IllegalStateException("team is not a player team: " + getTeamId());
+        }
 
-		if (color == null) color = FTBTUtils.randomColor();
-		MinecraftServer server = FTBTeamsAPI.api().getManager().getServer();
-		EntityPlayerMP player = ServerCompat.player(server, playerId);
+        UUID playerId = playerTeam.getId();
+        FTBTeamsAPI.api()
+            .getManager()
+            .getTeamForPlayerID(playerId)
+            .ifPresent(team -> {
+                if (team instanceof PartyTeam) {
+                    throw new IllegalStateException(
+                        "player " + playerId + " is already in a party team: " + team.getTeamId());
+                }
+            });
+
+        if (color == null) color = FTBTUtils.randomColor();
+        MinecraftServer server = FTBTeamsAPI.api()
+            .getManager()
+            .getServer();
+        EntityPlayerMP player = ServerCompat.player(server, playerId);
         try {
-            return playerTeam.createParty(playerId, player, FTBTUtils.getDefaultPartyName(server, playerId, player), description, color.rgb(), Set.of());
+            return playerTeam.createParty(
+                playerId,
+                player,
+                FTBTUtils.getDefaultPartyName(server, playerId, player),
+                description,
+                color.rgb(),
+                Set.of());
         } catch (CommandSyntaxException e) {
             throw new IllegalStateException("party creation failed: " + e.getMessage());
         }
     }
 
-	public boolean isAllyOrBetter(UUID profile) {
-		return getRankForPlayer(profile).isAllyOrBetter();
-	}
+    public boolean isAllyOrBetter(UUID profile) {
+        return getRankForPlayer(profile).isAllyOrBetter();
+    }
 
-	public boolean isOfficerOrBetter(UUID profile) {
-		return getRankForPlayer(profile).isOfficerOrBetter();
-	}
+    public boolean isOfficerOrBetter(UUID profile) {
+        return getRankForPlayer(profile).isOfficerOrBetter();
+    }
 
-	public boolean isInvited(UUID profile) {
-		return getRankForPlayer(profile).isInvitedOrBetter();
-	}
+    public boolean isInvited(UUID profile) {
+        return getRankForPlayer(profile).isInvitedOrBetter();
+    }
 
-	public void addMessage(TeamMessage message) {
-		addMessages(List.of(message));
-	}
+    public void addMessage(TeamMessage message) {
+        addMessages(List.of(message));
+    }
 
-	public void addMessages(Collection<TeamMessage> messages) {
-		messageHistory.addAll(messages);
-		while (messageHistory.size() > getMaxMessageHistorySize()) {
-			messageHistory.removeFirst();
-		}
-		markDirty();
-	}
+    public void addMessages(Collection<TeamMessage> messages) {
+        messageHistory.addAll(messages);
+        while (messageHistory.size() > getMaxMessageHistorySize()) {
+            messageHistory.removeFirst();
+        }
+        markDirty();
+    }
 
-	@Override
-	public List<TeamMessage> getMessageHistory() {
-		return Collections.unmodifiableList(messageHistory);
-	}
+    @Override
+    public List<TeamMessage> getMessageHistory() {
+        return Collections.unmodifiableList(messageHistory);
+    }
 
-	public void addMember(UUID id, TeamRank rank) {
-		ranks.put(id, rank);
-	}
+    public void addMember(UUID id, TeamRank rank) {
+        ranks.put(id, rank);
+    }
 
-	public void removeMember(UUID id) {
-		ranks.remove(id);
-	}
+    public void removeMember(UUID id) {
+        ranks.remove(id);
+    }
 
-	@Override
-	public boolean isValid() {
-		return valid;
-	}
+    @Override
+    public boolean isValid() {
+        return valid;
+    }
 
-	public void invalidateTeam() {
-		valid = false;
-	}
+    public void invalidateTeam() {
+        valid = false;
+    }
 }

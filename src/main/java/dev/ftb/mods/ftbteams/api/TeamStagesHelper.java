@@ -1,18 +1,20 @@
 package dev.ftb.mods.ftbteams.api;
 
-import dev.ftb.mods.ftblibrary.platform.event.NativeEventPosting;
-import dev.ftb.mods.ftbteams.api.event.TeamPropertiesChangedEvent;
-import dev.ftb.mods.ftbteams.api.property.TeamProperties;
-import dev.ftb.mods.ftbteams.api.property.TeamPropertyCollection;
-import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.entity.player.EntityPlayer;
-
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
-/// Utility class providing some convenience methods for querying and modifying the team stages for a team. These methods
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
+
+import dev.ftb.mods.ftblibrary.platform.event.NativeEventPosting;
+import dev.ftb.mods.ftbteams.api.event.TeamPropertiesChangedEvent;
+import dev.ftb.mods.ftbteams.api.property.TeamProperties;
+import dev.ftb.mods.ftbteams.api.property.TeamPropertyCollection;
+
+/// Utility class providing some convenience methods for querying and modifying the team stages for a team. These
+/// methods
 /// all handle client sync and team data serialization for you.
 ///
 /// These methods are all safe to call on the client, but it's only useful to query stages on the client with
@@ -20,6 +22,7 @@ import java.util.Set;
 ///
 /// Modifying a team's stages also causes a [TeamPropertiesChangedEvent] event to be fired.
 public class TeamStagesHelper {
+
     /// Add one team stage to a team.
     ///
     /// @param team the team
@@ -48,7 +51,8 @@ public class TeamStagesHelper {
         return removeTeamStages(team, List.of(stage)) == 1;
     }
 
-    /// Removing multiple team stages from a team. It is much more efficient to use this method rather than repeated calls to
+    /// Removing multiple team stages from a team. It is much more efficient to use this method rather than repeated
+    /// calls to
     /// [#removeTeamStage(Team, String)] when removing multiple stages.
     ///
     /// @param team the team
@@ -64,7 +68,8 @@ public class TeamStagesHelper {
     /// @param stage the stage to check
     /// @return true if the team has the stage, false otherwise
     public static boolean hasTeamStage(Team team, String stage) {
-        return team.getProperty(TeamProperties.TEAM_STAGES).contains(stage);
+        return team.getProperty(TeamProperties.TEAM_STAGES)
+            .contains(stage);
     }
 
     /// Check if a player has a particular team stage.
@@ -74,13 +79,21 @@ public class TeamStagesHelper {
     /// @return true if the player's current team has the stage, false otherwise
     public static boolean hasTeamStage(EntityPlayer player, String stage) {
         if (player instanceof EntityPlayerMP sp) {
-            return FTBTeamsAPI.api().getManager().getTeamForPlayer(sp)
-                    .map(team -> team.getProperty(TeamProperties.TEAM_STAGES).contains(stage))
-                    .orElse(false);
+            return FTBTeamsAPI.api()
+                .getManager()
+                .getTeamForPlayer(sp)
+                .map(
+                    team -> team.getProperty(TeamProperties.TEAM_STAGES)
+                        .contains(stage))
+                .orElse(false);
         } else {
-            return FTBTeamsAPI.api().getClientManager().getTeamForPlayer(player)
-                    .map(team -> team.getProperty(TeamProperties.TEAM_STAGES).contains(stage))
-                    .orElse(false);
+            return FTBTeamsAPI.api()
+                .getClientManager()
+                .getTeamForPlayer(player)
+                .map(
+                    team -> team.getProperty(TeamProperties.TEAM_STAGES)
+                        .contains(stage))
+                .orElse(false);
         }
     }
 
@@ -97,9 +110,12 @@ public class TeamStagesHelper {
             return 0;
         }
         Set<String> stageSet = team.getProperty(TeamProperties.TEAM_STAGES);
-        int changed = (int) stages.stream().filter(stage -> adding && stageSet.add(stage) || !adding && stageSet.remove(stage)).count();
+        int changed = (int) stages.stream()
+            .filter(stage -> adding && stageSet.add(stage) || !adding && stageSet.remove(stage))
+            .count();
         if (changed > 0) {
-            TeamPropertyCollection old = team.getProperties().copy();
+            TeamPropertyCollection old = team.getProperties()
+                .copy();
             team.setProperty(TeamProperties.TEAM_STAGES, stageSet);
             NativeEventPosting.INSTANCE.postEvent(new TeamPropertiesChangedEvent.Data(team, old, false));
             team.syncOnePropertyToTeam(TeamProperties.TEAM_STAGES, stageSet);

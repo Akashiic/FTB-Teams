@@ -7,48 +7,52 @@ import dev.ftb.mods.ftblibrary.modern.network.FriendlyByteBuf;
 ///
 /// @param <T> the value type
 public final class TeamPropertyValue<T> {
-	private final TeamProperty<T> property;
-	private T value;
 
-	public TeamPropertyValue(TeamProperty<T> property, T value) {
-		this.property = property;
-		this.value = value;
-	}
+    private final TeamProperty<T> property;
+    private T value;
 
-	public TeamPropertyValue(TeamProperty<T> property) {
-		this(property, property.getDefaultValue());
-	}
+    public TeamPropertyValue(TeamProperty<T> property, T value) {
+        this.property = property;
+        this.value = value;
+    }
 
-	public static <X> TeamPropertyValue<X> fromNetwork(TeamProperty<X> property, FriendlyByteBuf buf) {
-		return new TeamPropertyValue<>(property, property.readValue(buf));
-	}
+    public TeamPropertyValue(TeamProperty<T> property) {
+        this(property, property.getDefaultValue());
+    }
 
-	public static <X> TeamPropertyValue<X> fromJson(TeamProperty<X> property, Json5Element tag) {
-		return new TeamPropertyValue<>(property, property.fromJson(tag).orElse(property.getDefaultValue()));
-	}
+    public static <X> TeamPropertyValue<X> fromNetwork(TeamProperty<X> property, FriendlyByteBuf buf) {
+        return new TeamPropertyValue<>(property, property.readValue(buf));
+    }
 
-	public static <X> TeamPropertyValue<X> createDefaultValue(TeamProperty<X> property) {
-		return new TeamPropertyValue<>(property, property.getDefaultValue());
-	}
+    public static <X> TeamPropertyValue<X> fromJson(TeamProperty<X> property, Json5Element tag) {
+        return new TeamPropertyValue<>(
+            property,
+            property.fromJson(tag)
+                .orElse(property.getDefaultValue()));
+    }
 
-	public TeamProperty<T> getProperty() {
-		return property;
-	}
+    public static <X> TeamPropertyValue<X> createDefaultValue(TeamProperty<X> property) {
+        return new TeamPropertyValue<>(property, property.getDefaultValue());
+    }
 
-	public T getValue() {
-		return value;
-	}
+    public TeamProperty<T> getProperty() {
+        return property;
+    }
 
-	public void setValue(T value) {
-		this.value = value;
-	}
+    public T getValue() {
+        return value;
+    }
 
-	public TeamPropertyValue<T> copy() {
-		return new TeamPropertyValue<>(property, value);
-	}
+    public void setValue(T value) {
+        this.value = value;
+    }
 
-	@Override
-	public String toString() {
-		return property.id + ":" + value;
-	}
+    public TeamPropertyValue<T> copy() {
+        return new TeamPropertyValue<>(property, value);
+    }
+
+    @Override
+    public String toString() {
+        return property.id + ":" + value;
+    }
 }

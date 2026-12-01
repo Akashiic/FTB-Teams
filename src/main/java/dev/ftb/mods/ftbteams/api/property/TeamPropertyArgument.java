@@ -1,6 +1,11 @@
 package dev.ftb.mods.ftbteams.api.property;
 
-import dev.ftb.mods.ftblibrary.modern.resources.Identifiers;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+
+import net.minecraft.util.ResourceLocation;
+
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
@@ -8,54 +13,53 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import dev.ftb.mods.ftblibrary.platform.event.NativeEventPosting;
-import dev.ftb.mods.ftbteams.api.event.CollectTeamPropertiesEvent;
+
 import dev.ftb.mods.ftblibrary.modern.commands.CommandSourceStack;
 import dev.ftb.mods.ftblibrary.modern.commands.SharedSuggestionProvider;
-import dev.ftb.mods.ftblibrary.modern.network.FriendlyByteBuf;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
-import net.minecraft.util.ResourceLocation;
-
-import java.util.LinkedHashMap;
-import java.util.Map;
-import java.util.concurrent.CompletableFuture;
+import dev.ftb.mods.ftblibrary.modern.resources.Identifiers;
+import dev.ftb.mods.ftblibrary.platform.event.NativeEventPosting;
+import dev.ftb.mods.ftbteams.api.event.CollectTeamPropertiesEvent;
 
 public class TeamPropertyArgument implements ArgumentType<TeamProperty<?>> {
-	private static final SimpleCommandExceptionType PROPERTY_NOT_FOUND = new SimpleCommandExceptionType(Component.translatable("ftbteams.property_not_found"));
 
-	public static TeamPropertyArgument create() {
-		return new TeamPropertyArgument();
-	}
+    private static final SimpleCommandExceptionType PROPERTY_NOT_FOUND = new SimpleCommandExceptionType(
+        Component.translatable("ftbteams.property_not_found"));
 
-	public static TeamProperty<?> get(CommandContext<CommandSourceStack> context, String name) {
-		return context.getArgument(name, TeamProperty.class);
-	}
+    public static TeamPropertyArgument create() {
+        return new TeamPropertyArgument();
+    }
 
-	private TeamPropertyArgument() {
-	}
+    public static TeamProperty<?> get(CommandContext<CommandSourceStack> context, String name) {
+        return context.getArgument(name, TeamProperty.class);
+    }
 
-	@Override
-	public TeamProperty<?> parse(StringReader reader) throws CommandSyntaxException {
-		ResourceLocation id = Identifiers.read(reader);
-		Map<ResourceLocation, TeamProperty<?>> map = new LinkedHashMap<>();
-		NativeEventPosting.INSTANCE.postEvent(new CollectTeamPropertiesEvent.Data(property -> map.put(property.id, property)));
-		TeamProperty<?> property = map.get(id);
+    private TeamPropertyArgument() {}
 
-		if (property != null) {
-			return property;
-		}
+    @Override
+    public TeamProperty<?> parse(StringReader reader) throws CommandSyntaxException {
+        ResourceLocation id = Identifiers.read(reader);
+        Map<ResourceLocation, TeamProperty<?>> map = new LinkedHashMap<>();
+        NativeEventPosting.INSTANCE
+            .postEvent(new CollectTeamPropertiesEvent.Data(property -> map.put(property.id, property)));
+        TeamProperty<?> property = map.get(id);
 
-		throw PROPERTY_NOT_FOUND.create();
-	}
+        if (property != null) {
+            return property;
+        }
 
-	@Override
-	public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-		try {
-			Map<String, TeamProperty<?>> map = new LinkedHashMap<>();
-			NativeEventPosting.INSTANCE.postEvent(new CollectTeamPropertiesEvent.Data(property -> map.put(property.id.toString(), property)));
-			return SharedSuggestionProvider.suggest(map.keySet(), builder);
-		} catch (Exception ex) {
-			return Suggestions.empty();
-		}
-	}
+        throw PROPERTY_NOT_FOUND.create();
+    }
+
+    @Override
+    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
+        try {
+            Map<String, TeamProperty<?>> map = new LinkedHashMap<>();
+            NativeEventPosting.INSTANCE
+                .postEvent(new CollectTeamPropertiesEvent.Data(property -> map.put(property.id.toString(), property)));
+            return SharedSuggestionProvider.suggest(map.keySet(), builder);
+        } catch (Exception ex) {
+            return Suggestions.empty();
+        }
+    }
 }

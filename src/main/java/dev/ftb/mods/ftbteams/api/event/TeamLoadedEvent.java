@@ -1,8 +1,8 @@
 package dev.ftb.mods.ftbteams.api.event;
 
-import dev.ftb.mods.ftbteams.api.Team;
-
 import java.util.function.Consumer;
+
+import dev.ftb.mods.ftbteams.api.Team;
 
 /// Fired server-side when a team is loaded from disk.
 ///
@@ -11,7 +11,7 @@ import java.util.function.Consumer;
 /// * `FTBTeamsEvents.TEAM_LOADED` (Fabric)
 @FunctionalInterface
 public interface TeamLoadedEvent extends Consumer<TeamLoadedEvent.Data> {
+
     /// @param team the team which has been loaded
-    record Data(Team team) {
-    }
+    record Data(Team team) {}
 }

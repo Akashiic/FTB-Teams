@@ -1,6 +1,10 @@
 package dev.ftb.mods.ftbteams.client.gui;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.mojang.authlib.GameProfile;
+
 import dev.ftb.mods.ftblibrary.client.gui.input.MouseButton;
 import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
 import dev.ftb.mods.ftblibrary.client.gui.widget.ContextMenuItem;
@@ -10,107 +14,138 @@ import dev.ftb.mods.ftblibrary.client.icon.IconHelper;
 import dev.ftb.mods.ftblibrary.icon.Color4I;
 import dev.ftb.mods.ftblibrary.icon.FaceIcon;
 import dev.ftb.mods.ftblibrary.icon.Icons;
+import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
+import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
 import dev.ftb.mods.ftbteams.api.TeamRank;
 import dev.ftb.mods.ftbteams.api.client.KnownClientPlayer;
 import dev.ftb.mods.ftbteams.data.ClientTeam;
 import dev.ftb.mods.ftbteams.data.ClientTeamManagerImpl;
 import dev.ftb.mods.ftbteams.data.TeamType;
 import dev.ftb.mods.ftbteams.net.PlayerGUIOperationMessage.Operation;
-import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
-import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public class MemberButton extends NordButton {
-	private final KnownClientPlayer player;
 
-	MemberButton(Panel panel, KnownClientPlayer p) {
-		super(panel, Component.literal(p.name()), FaceIcon.getFace(p.profile(), true));
-		setWidth(width + 18);  // to fit in the rank icon
-		player = p;
-	}
+    private final KnownClientPlayer player;
 
-	@Override
-	public void drawIcon(GuiGraphics graphics, Theme theme, int x, int y, int w, int h) {
-		super.drawIcon(graphics, theme, x, y, w, h);
+    MemberButton(Panel panel, KnownClientPlayer p) {
+        super(panel, Component.literal(p.name()), FaceIcon.getFace(p.profile(), true));
+        setWidth(width + 18); // to fit in the rank icon
+        player = p;
+    }
 
-		if (player.online()) {
-			graphics.pose().pushMatrix();
-			graphics.pose().translate(x + w - 1.5F, y - 0.5F);
-			IconHelper.renderIcon(Color4I.GREEN, graphics, 0, 0, 2, 2);
-			graphics.pose().popMatrix();
-		}
+    @Override
+    public void drawIcon(GuiGraphics graphics, Theme theme, int x, int y, int w, int h) {
+        super.drawIcon(graphics, theme, x, y, w, h);
 
-		ClientTeam selfTeam = ClientTeamManagerImpl.getInstance().selfTeam();
-		if (selfTeam.getType() == TeamType.PARTY) {
-			TeamRank tr = selfTeam.getRankForPlayer(player.id());
-			tr.getIcon().ifPresent(icon -> IconHelper.renderIcon(icon, graphics, getX() + width - 14, getY() + 2, 12, 12));
-		}
-	}
+        if (player.online()) {
+            graphics.pose()
+                .pushMatrix();
+            graphics.pose()
+                .translate(x + w - 1.5F, y - 0.5F);
+            IconHelper.renderIcon(Color4I.GREEN, graphics, 0, 0, 2, 2);
+            graphics.pose()
+                .popMatrix();
+        }
 
-	@Override
-	public void onClicked(MouseButton button) {
-		KnownClientPlayer self = ClientTeamManagerImpl.getInstance().self();
-		ClientTeam selfTeam = ClientTeamManagerImpl.getInstance().selfTeam();
+        ClientTeam selfTeam = ClientTeamManagerImpl.getInstance()
+            .selfTeam();
+        if (selfTeam.getType() == TeamType.PARTY) {
+            TeamRank tr = selfTeam.getRankForPlayer(player.id());
+            tr.getIcon()
+                .ifPresent(icon -> IconHelper.renderIcon(icon, graphics, getX() + width - 14, getY() + 2, 12, 12));
+        }
+    }
 
-		if (!selfTeam.isValid() || !self.online()) return;
+    @Override
+    public void onClicked(MouseButton button) {
+        KnownClientPlayer self = ClientTeamManagerImpl.getInstance()
+            .self();
+        ClientTeam selfTeam = ClientTeamManagerImpl.getInstance()
+            .selfTeam();
 
-		TeamRank selfRank = selfTeam.getRankForPlayer(self.id());
-		TeamRank playerRank = selfTeam.getRankForPlayer(player.id());
+        if (!selfTeam.isValid() || !self.online()) return;
 
-		if (selfTeam.getType() != TeamType.PARTY) return;
+        TeamRank selfRank = selfTeam.getRankForPlayer(self.id());
+        TeamRank playerRank = selfTeam.getRankForPlayer(player.id());
 
-		List<ContextMenuItem> items0 = new ArrayList<>();
-		if (player.id().equals(self.id())) {
-			if (selfRank.isAtLeast(TeamRank.OWNER)) {
-				if (selfTeam.getMembers().size() == 1) {
-					items0.add(new ContextMenuItem(Component.translatable("ftbteams.gui.disband"), Icons.CANCEL,
-							_ -> Operation.LEAVE.sendMessage(player))
-							.setYesNoText(Component.translatable("ftbteams.gui.disband.confirm")));
-				}
-			} else {
-				items0.add(new ContextMenuItem(Component.translatable("ftbteams.gui.leave"), Icons.CANCEL,
-						_ -> Operation.LEAVE.sendMessage(player))
-						.setYesNoText(Component.translatable("ftbteams.gui.leave.confirm")));
-			}
-		} else {
-			if (selfRank.isAtLeast(TeamRank.OWNER)) {
-				if (playerRank == TeamRank.MEMBER) {
-					items0.add(new ContextMenuItem(Component.translatable("ftbteams.gui.promote", player.name()), Icons.SHIELD,
-							_ -> Operation.PROMOTE.sendMessage(player))
-							.setYesNoText(Component.translatable("ftbteams.gui.promote.confirm", player.name())));
-				} else if (playerRank == TeamRank.OFFICER) {
-					items0.add(new ContextMenuItem(Component.translatable("ftbteams.gui.demote", player.name()), Icons.ACCEPT_GRAY,
-							_ -> Operation.DEMOTE.sendMessage(player))
-							.setYesNoText(Component.translatable("ftbteams.gui.demote.confirm", player.name())));
-				}
-				if (playerRank.isMemberOrBetter()) {
-					items0.add(new ContextMenuItem(Component.translatable("ftbteams.gui.transfer_ownership", player.name()), Icons.DIAMOND,
-							_ -> Operation.TRANSFER_OWNER.sendMessage(player))
-							.setYesNoText(Component.translatable("ftbteams.gui.transfer_ownership.confirm", player.name())));
-				}
-			}
-		}
-		if (selfRank.getPower() > playerRank.getPower()) {
-			if (playerRank.isMemberOrBetter()) {
-				items0.add(new ContextMenuItem(Component.translatable("ftbteams.gui.kick", player.name()), Icons.CANCEL,
-						_ -> Operation.KICK.sendMessage(player))
-						.setYesNoText(Component.translatable("ftbteams.gui.kick.confirm", player.name())));
-			} else if (selfRank.isOfficerOrBetter() && playerRank.isAllyOrBetter()) {
-				items0.add(new ContextMenuItem(Component.translatable("ftbteams.gui.remove_ally", player.name()), Icons.CANCEL,
-						_ -> Operation.REMOVE_ALLY.sendMessage(player))
-						.setYesNoText(Component.translatable("ftbteams.gui.remove_ally.confirm", player.name())));
-			}
-		}
+        if (selfTeam.getType() != TeamType.PARTY) return;
 
-		if (!items0.isEmpty()) {
-			List<ContextMenuItem> items = new ArrayList<>(List.of(
-					new ContextMenuItem(playerRank.getDisplayName(), FaceIcon.getFace(new GameProfile(player.id(), ""), true), null).setCloseMenu(false),
-					ContextMenuItem.SEPARATOR
-			));
-			items.addAll(items0);
-			getGui().openContextMenu(items);
-		}
-	}
+        List<ContextMenuItem> items0 = new ArrayList<>();
+        if (player.id()
+            .equals(self.id())) {
+            if (selfRank.isAtLeast(TeamRank.OWNER)) {
+                if (selfTeam.getMembers()
+                    .size() == 1) {
+                    items0.add(
+                        new ContextMenuItem(
+                            Component.translatable("ftbteams.gui.disband"),
+                            Icons.CANCEL,
+                            _ -> Operation.LEAVE.sendMessage(player))
+                                .setYesNoText(Component.translatable("ftbteams.gui.disband.confirm")));
+                }
+            } else {
+                items0.add(
+                    new ContextMenuItem(
+                        Component.translatable("ftbteams.gui.leave"),
+                        Icons.CANCEL,
+                        _ -> Operation.LEAVE.sendMessage(player))
+                            .setYesNoText(Component.translatable("ftbteams.gui.leave.confirm")));
+            }
+        } else {
+            if (selfRank.isAtLeast(TeamRank.OWNER)) {
+                if (playerRank == TeamRank.MEMBER) {
+                    items0.add(
+                        new ContextMenuItem(
+                            Component.translatable("ftbteams.gui.promote", player.name()),
+                            Icons.SHIELD,
+                            _ -> Operation.PROMOTE.sendMessage(player))
+                                .setYesNoText(Component.translatable("ftbteams.gui.promote.confirm", player.name())));
+                } else if (playerRank == TeamRank.OFFICER) {
+                    items0.add(
+                        new ContextMenuItem(
+                            Component.translatable("ftbteams.gui.demote", player.name()),
+                            Icons.ACCEPT_GRAY,
+                            _ -> Operation.DEMOTE.sendMessage(player))
+                                .setYesNoText(Component.translatable("ftbteams.gui.demote.confirm", player.name())));
+                }
+                if (playerRank.isMemberOrBetter()) {
+                    items0.add(
+                        new ContextMenuItem(
+                            Component.translatable("ftbteams.gui.transfer_ownership", player.name()),
+                            Icons.DIAMOND,
+                            _ -> Operation.TRANSFER_OWNER.sendMessage(player)).setYesNoText(
+                                Component.translatable("ftbteams.gui.transfer_ownership.confirm", player.name())));
+                }
+            }
+        }
+        if (selfRank.getPower() > playerRank.getPower()) {
+            if (playerRank.isMemberOrBetter()) {
+                items0.add(
+                    new ContextMenuItem(
+                        Component.translatable("ftbteams.gui.kick", player.name()),
+                        Icons.CANCEL,
+                        _ -> Operation.KICK.sendMessage(player))
+                            .setYesNoText(Component.translatable("ftbteams.gui.kick.confirm", player.name())));
+            } else if (selfRank.isOfficerOrBetter() && playerRank.isAllyOrBetter()) {
+                items0.add(
+                    new ContextMenuItem(
+                        Component.translatable("ftbteams.gui.remove_ally", player.name()),
+                        Icons.CANCEL,
+                        _ -> Operation.REMOVE_ALLY.sendMessage(player))
+                            .setYesNoText(Component.translatable("ftbteams.gui.remove_ally.confirm", player.name())));
+            }
+        }
+
+        if (!items0.isEmpty()) {
+            List<ContextMenuItem> items = new ArrayList<>(
+                List.of(
+                    new ContextMenuItem(
+                        playerRank.getDisplayName(),
+                        FaceIcon.getFace(new GameProfile(player.id(), ""), true),
+                        null).setCloseMenu(false),
+                    ContextMenuItem.SEPARATOR));
+            items.addAll(items0);
+            getGui().openContextMenu(items);
+        }
+    }
 }

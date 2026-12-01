@@ -1,8 +1,8 @@
 package dev.ftb.mods.ftbteams.api.event;
 
-import dev.ftb.mods.ftbteams.api.Team;
-
 import java.util.function.Consumer;
+
+import dev.ftb.mods.ftbteams.api.Team;
 
 /// Fired server-side when a team has been deleted
 ///
@@ -11,7 +11,7 @@ import java.util.function.Consumer;
 /// * `FTBTeamsEvents.TEAM_DELETED` (Fabric)
 @FunctionalInterface
 public interface TeamDeletedEvent extends Consumer<TeamDeletedEvent.Data> {
+
     /// @param team the team that has just been deleted
-    record Data(Team team) {
-    }
+    record Data(Team team) {}
 }

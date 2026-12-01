@@ -10,9 +10,9 @@ import net.minecraft.scoreboard.ScorePlayerTeam;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.server.MinecraftServer;
 
-import com.mojang.authlib.GameProfile;
-
 import org.jspecify.annotations.Nullable;
+
+import com.mojang.authlib.GameProfile;
 
 import dev.ftb.mods.ftblibrary.icon.Color4I;
 import dev.ftb.mods.ftblibrary.modern.ChatFormatting;
@@ -39,24 +39,30 @@ public class ScoreboardTeamHelper {
     /// associated with it. Also remove any orphaned vanilla teams (where the FTB team has gone).
     public static void checkAllTeams(@Nullable TeamManager manager) {
         if (ServerConfig.SCOREBOARD_TEAM_SYNC.get() && manager != null) {
-            Scoreboard scoreboard = manager.getServer().worldServerForDimension(0).getScoreboard();
+            Scoreboard scoreboard = manager.getServer()
+                .worldServerForDimension(0)
+                .getScoreboard();
 
             List<String> expected = new ArrayList<>();
-            manager.getTeams().forEach(ftbTeam -> {
-                if (ftbTeam.isPartyTeam()) {
-                    String teamName = makeScoreboardTeamName(ftbTeam);
-                    expected.add(teamName);
-                    if (scoreboard.getTeam(teamName) == null) {
-                        createNewScoreboardTeam(manager.getServer(), ftbTeam, null);
+            manager.getTeams()
+                .forEach(ftbTeam -> {
+                    if (ftbTeam.isPartyTeam()) {
+                        String teamName = makeScoreboardTeamName(ftbTeam);
+                        expected.add(teamName);
+                        if (scoreboard.getTeam(teamName) == null) {
+                            createNewScoreboardTeam(manager.getServer(), ftbTeam, null);
+                        }
                     }
-                }
-            });
+                });
 
             List<ScorePlayerTeam> toRemove = new ArrayList<>();
             for (Object o : (Collection<?>) scoreboard.getTeams()) {
                 ScorePlayerTeam sbTeam = (ScorePlayerTeam) o;
-                if (sbTeam.getRegisteredName().startsWith(TEAM_PREFIX) && sbTeam.getRegisteredName().length() == NAME_LIMIT
-                        && !expected.contains(sbTeam.getRegisteredName())) {
+                if (sbTeam.getRegisteredName()
+                    .startsWith(TEAM_PREFIX)
+                    && sbTeam.getRegisteredName()
+                        .length() == NAME_LIMIT
+                    && !expected.contains(sbTeam.getRegisteredName())) {
                     toRemove.add(sbTeam);
                 }
             }
@@ -67,14 +73,16 @@ public class ScoreboardTeamHelper {
     /// Called on player login to ensure the player is a member of a scoreboard team, if they're in a FTB party team.
     public static void checkPlayer(TeamManagerImpl manager, EntityPlayerMP player) {
         if (ServerConfig.SCOREBOARD_TEAM_SYNC.get()) {
-            manager.getTeamForPlayer(player).ifPresent(ftbTeam -> {
-                if (ftbTeam.isPartyTeam()) {
-                    var sbTeam = scoreboard(manager.getServer()).getPlayersTeam(player.getCommandSenderName());
-                    if (sbTeam == null || !sbTeam.getRegisteredName().equals(makeScoreboardTeamName(ftbTeam))) {
-                        addPlayerToTeam(manager.getServer(), ftbTeam, NameAndId.of(player));
+            manager.getTeamForPlayer(player)
+                .ifPresent(ftbTeam -> {
+                    if (ftbTeam.isPartyTeam()) {
+                        var sbTeam = scoreboard(manager.getServer()).getPlayersTeam(player.getCommandSenderName());
+                        if (sbTeam == null || !sbTeam.getRegisteredName()
+                            .equals(makeScoreboardTeamName(ftbTeam))) {
+                            addPlayerToTeam(manager.getServer(), ftbTeam, NameAndId.of(player));
+                        }
                     }
-                }
-            });
+                });
         }
     }
 
@@ -89,7 +97,8 @@ public class ScoreboardTeamHelper {
     }
 
     private static Scoreboard scoreboard(MinecraftServer server) {
-        return server.worldServerForDimension(0).getScoreboard();
+        return server.worldServerForDimension(0)
+            .getScoreboard();
     }
 
     @Nullable
@@ -102,7 +111,10 @@ public class ScoreboardTeamHelper {
             ScorePlayerTeam team = getScoreboardTeam(server, ftbTeam);
             if (team != null) {
                 scoreboard(server).removeTeam(team);
-                FTBTeams.LOGGER.info("removed scoreboard team {} (FTB Team id {})", team.getRegisteredName(), ftbTeam.getShortName());
+                FTBTeams.LOGGER.info(
+                    "removed scoreboard team {} (FTB Team id {})",
+                    team.getRegisteredName(),
+                    ftbTeam.getShortName());
             }
         }
     }
@@ -114,8 +126,12 @@ public class ScoreboardTeamHelper {
                 // also handles adding the player
                 createNewScoreboardTeam(server, ftbTeam, playerProfile);
             } else {
-                scoreboard(server).func_151392_a(playerProfile.name(), playerTeam.getRegisteredName());
-                FTBTeams.LOGGER.info("added player {} to scoreboard team {} (FTB Team id {})", playerProfile.name(), playerTeam.getRegisteredName(), ftbTeam.getShortName());
+                scoreboard(server).func_151392_a(playerProfile.getName(), playerTeam.getRegisteredName());
+                FTBTeams.LOGGER.info(
+                    "added player {} to scoreboard team {} (FTB Team id {})",
+                    playerProfile.getName(),
+                    playerTeam.getRegisteredName(),
+                    ftbTeam.getShortName());
             }
         }
     }
@@ -123,7 +139,8 @@ public class ScoreboardTeamHelper {
     /** A player's name from the server's profile cache (filled for anyone who has played here). */
     @Nullable
     private static String nameOf(MinecraftServer server, UUID id) {
-        GameProfile profile = server.func_152358_ax().func_152652_a(id);
+        GameProfile profile = server.func_152358_ax()
+            .func_152652_a(id);
         return profile == null ? null : profile.getName();
     }
 
@@ -140,9 +157,15 @@ public class ScoreboardTeamHelper {
         if (ServerConfig.SCOREBOARD_TEAM_SYNC.get()) {
             var playerTeam = getScoreboardTeam(server, ftbTeam);
             String name = nameOf(server, id);
-            if (playerTeam != null && name != null && playerTeam.getMembershipCollection().contains(name)) {
+            if (playerTeam != null && name != null
+                && playerTeam.getMembershipCollection()
+                    .contains(name)) {
                 scoreboard(server).removePlayerFromTeam(name, playerTeam);
-                FTBTeams.LOGGER.info("removed player {} from scoreboard team {} (FTB Team id {})", name, playerTeam.getRegisteredName(), ftbTeam.getShortName());
+                FTBTeams.LOGGER.info(
+                    "removed player {} from scoreboard team {} (FTB Team id {})",
+                    name,
+                    playerTeam.getRegisteredName(),
+                    ftbTeam.getShortName());
             }
         }
     }
@@ -160,12 +183,14 @@ public class ScoreboardTeamHelper {
 
     public static void resync() {
         if (ServerConfig.SCOREBOARD_TEAM_SYNC.get()) {
-            TeamManager manager = FTBTeamsAPI.api().getManager();
-            manager.getTeams().forEach(team -> {
-                if (team.isPartyTeam()) {
-                    onPropertiesChanged(manager.getServer(), team);
-                }
-            });
+            TeamManager manager = FTBTeamsAPI.api()
+                .getManager();
+            manager.getTeams()
+                .forEach(team -> {
+                    if (team.isPartyTeam()) {
+                        onPropertiesChanged(manager.getServer(), team);
+                    }
+                });
         }
     }
 
@@ -179,14 +204,16 @@ public class ScoreboardTeamHelper {
             if (teamOwner != null) {
                 scoreboard(server).func_151392_a(teamOwner.name(), teamName);
             }
-            ftbTeam.getMembers().forEach(id -> {
-                if (teamOwner == null || !teamOwner.id().equals(id)) {
-                    String name = nameOf(server, id);
-                    if (name != null) {
-                        scoreboard(server).func_151392_a(name, teamName);
+            ftbTeam.getMembers()
+                .forEach(id -> {
+                    if (teamOwner == null || !teamOwner.id()
+                        .equals(id)) {
+                        String name = nameOf(server, id);
+                        if (name != null) {
+                            scoreboard(server).func_151392_a(name, teamName);
+                        }
                     }
-                }
-            });
+                });
 
             FTBTeams.LOGGER.info("created new scoreboard team {} for FTB Team {}", teamName, ftbTeam.getShortName());
         }
@@ -194,7 +221,9 @@ public class ScoreboardTeamHelper {
 
     /** {@code ftbt} + 12 hex digits of the team UUID: 16 characters, 1.7.10's limit. */
     private static String makeScoreboardTeamName(Team ftbTeam) {
-        String hex = ftbTeam.getTeamId().toString().replace("-", "");
+        String hex = ftbTeam.getTeamId()
+            .toString()
+            .replace("-", "");
         return TEAM_PREFIX + hex.substring(0, NAME_LIMIT - TEAM_PREFIX.length());
     }
 
@@ -227,6 +256,6 @@ public class ScoreboardTeamHelper {
         double luminance = 0.299 * color.redf() + 0.587 * color.greenf() + 0.114 * color.bluef();
         double Cb = 0.564 * (color.bluef() - luminance);
         double Cr = 0.713 * (color.redf() - luminance);
-        return new double[]{luminance, Cb, Cr};
+        return new double[] { luminance, Cb, Cr };
     }
 }

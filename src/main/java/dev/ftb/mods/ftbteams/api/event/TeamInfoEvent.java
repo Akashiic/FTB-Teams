@@ -1,9 +1,9 @@
 package dev.ftb.mods.ftbteams.api.event;
 
-import dev.ftb.mods.ftbteams.api.Team;
-import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
-
 import java.util.function.Consumer;
+
+import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
+import dev.ftb.mods.ftbteams.api.Team;
 
 /// Fired on both client and server to add extra info lines to a team info display
 /// * On server, fired when the `/team info` command is used
@@ -16,11 +16,13 @@ import java.util.function.Consumer;
 /// * `FTBTeamsEvents.INFO` (Fabric)
 @FunctionalInterface
 public interface TeamInfoEvent extends Consumer<TeamInfoEvent.Data> {
-	/// @param team the team to add info lines
-	/// @param consumer a consumer to accept new [Component] lines
-	record Data(Team team, Consumer<Component> consumer) {
-		public void add(Component component) {
-			consumer.accept(component);
-		}
-	}
+
+    /// @param team the team to add info lines
+    /// @param consumer a consumer to accept new [Component] lines
+    record Data(Team team, Consumer<Component> consumer) {
+
+        public void add(Component component) {
+            consumer.accept(component);
+        }
+    }
 }

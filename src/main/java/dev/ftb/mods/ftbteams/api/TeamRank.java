@@ -1,89 +1,89 @@
 package dev.ftb.mods.ftbteams.api;
 
-import dev.ftb.mods.ftblibrary.icon.Icon;
-import dev.ftb.mods.ftblibrary.icon.Icons;
-import dev.ftb.mods.ftblibrary.util.NameMap;
-import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
-import dev.ftb.mods.ftblibrary.modern.util.StringRepresentable;
-import org.jspecify.annotations.Nullable;
-
 import java.util.Optional;
 
+import org.jspecify.annotations.Nullable;
+
+import dev.ftb.mods.ftblibrary.icon.Icon;
+import dev.ftb.mods.ftblibrary.icon.Icons;
+import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
+import dev.ftb.mods.ftblibrary.modern.util.StringRepresentable;
+import dev.ftb.mods.ftblibrary.util.NameMap;
+
 public enum TeamRank implements StringRepresentable {
-	ENEMY("enemy", -100),
-	NONE("none", 0),
-	ALLY("ally", 50, Icons.FRIENDS),
-	INVITED("invited", 75),
-	MEMBER("member", 100, Icons.ACCEPT_GRAY),
-	OFFICER("officer", 500, Icons.SHIELD),
-	OWNER("owner", 1000, Icons.DIAMOND),
-	;
 
-	public static final NameMap<TeamRank> NAME_MAP = NameMap.of(NONE, values()).create();
+    ENEMY("enemy", -100),
+    NONE("none", 0),
+    ALLY("ally", 50, Icons.FRIENDS),
+    INVITED("invited", 75),
+    MEMBER("member", 100, Icons.ACCEPT_GRAY),
+    OFFICER("officer", 500, Icons.SHIELD),
+    OWNER("owner", 1000, Icons.DIAMOND),;
 
-	private final String name;
-	private final int power;
-	@Nullable
-	private final Icon<?> icon;
+    public static final NameMap<TeamRank> NAME_MAP = NameMap.of(NONE, values())
+        .create();
 
-	TeamRank(String name, int power, @Nullable Icon<?> icon) {
-		this.name = name;
-		this.power = power;
-		this.icon = icon;
-	}
+    private final String name;
+    private final int power;
+    @Nullable
+    private final Icon<?> icon;
 
-	TeamRank(String name, int power) {
-		this(name, power, null);
-	}
+    TeamRank(String name, int power, @Nullable Icon<?> icon) {
+        this.name = name;
+        this.power = power;
+        this.icon = icon;
+    }
 
-	@Override
-	public String getSerializedName() {
-		return name;
-	}
+    TeamRank(String name, int power) {
+        this(name, power, null);
+    }
 
-	public int getPower() {
-		return power;
-	}
+    @Override
+    public String getSerializedName() {
+        return name;
+    }
 
-	public boolean isAtLeast(TeamRank rank) {
-		return rank.power >= 0 ?
-				power >= rank.power :
-				power <= rank.power;
-	}
+    public int getPower() {
+        return power;
+    }
 
-	public boolean isEnemyOrWorse() {
-		return isAtLeast(ENEMY);
-	}
+    public boolean isAtLeast(TeamRank rank) {
+        return rank.power >= 0 ? power >= rank.power : power <= rank.power;
+    }
 
-	public boolean isNoneOrBetter() {
-		return isAtLeast(NONE);
-	}
+    public boolean isEnemyOrWorse() {
+        return isAtLeast(ENEMY);
+    }
 
-	public boolean isAllyOrBetter() {
-		return isAtLeast(ALLY);
-	}
+    public boolean isNoneOrBetter() {
+        return isAtLeast(NONE);
+    }
 
-	public boolean isInvitedOrBetter() {
-		return isAtLeast(INVITED);
-	}
+    public boolean isAllyOrBetter() {
+        return isAtLeast(ALLY);
+    }
 
-	public boolean isMemberOrBetter() {
-		return isAtLeast(MEMBER);
-	}
+    public boolean isInvitedOrBetter() {
+        return isAtLeast(INVITED);
+    }
 
-	public boolean isOfficerOrBetter() {
-		return isAtLeast(OFFICER);
-	}
+    public boolean isMemberOrBetter() {
+        return isAtLeast(MEMBER);
+    }
 
-	public boolean isOwner() {
-		return isAtLeast(OWNER);
-	}
+    public boolean isOfficerOrBetter() {
+        return isAtLeast(OFFICER);
+    }
 
-	public Optional<Icon<?>> getIcon() {
-		return Optional.ofNullable(icon);
-	}
+    public boolean isOwner() {
+        return isAtLeast(OWNER);
+    }
 
-	public Component getDisplayName() {
-		return Component.translatable("ftbteams.ranks." + name);
-	}
+    public Optional<Icon<?>> getIcon() {
+        return Optional.ofNullable(icon);
+    }
+
+    public Component getDisplayName() {
+        return Component.translatable("ftbteams.ranks." + name);
+    }
 }

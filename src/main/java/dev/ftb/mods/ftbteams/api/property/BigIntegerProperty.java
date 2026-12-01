@@ -1,18 +1,21 @@
 package dev.ftb.mods.ftbteams.api.property;
 
-import dev.ftb.mods.ftblibrary.client.config.EditableConfigGroup;
-import dev.ftb.mods.ftblibrary.client.config.editable.EditableConfigValue;
-import dev.ftb.mods.ftblibrary.client.config.editable.EditableStringifiedConfig;
-import dev.ftb.mods.ftblibrary.modern.network.FriendlyByteBuf;
-import net.minecraft.util.ResourceLocation;
-import org.jetbrains.annotations.Nullable;
-
 import java.math.BigInteger;
 import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
+import net.minecraft.util.ResourceLocation;
+
+import org.jetbrains.annotations.Nullable;
+
+import dev.ftb.mods.ftblibrary.client.config.EditableConfigGroup;
+import dev.ftb.mods.ftblibrary.client.config.editable.EditableConfigValue;
+import dev.ftb.mods.ftblibrary.client.config.editable.EditableStringifiedConfig;
+import dev.ftb.mods.ftblibrary.modern.network.FriendlyByteBuf;
+
 public class BigIntegerProperty extends TeamProperty<BigInteger> {
+
     public BigIntegerProperty(ResourceLocation id, Supplier<BigInteger> def) {
         super(id, def);
     }
@@ -56,17 +59,18 @@ public class BigIntegerProperty extends TeamProperty<BigInteger> {
 
     @Override
     public EditableConfigValue<?> config(EditableConfigGroup config, TeamPropertyValue<BigInteger> value) {
-        return config.add(id.getResourcePath(), new BigIntegerConfig(), value.getValue(), value::setValue, getDefaultValue());
+        return config
+            .add(id.getResourcePath(), new BigIntegerConfig(), value.getValue(), value::setValue, getDefaultValue());
     }
 
     private static class BigIntegerConfig extends EditableStringifiedConfig<BigInteger> {
+
         @Override
         public boolean parse(@Nullable Consumer<BigInteger> consumer, String s) {
             try {
                 BigInteger b = new BigInteger(s);
                 return okValue(consumer, b);
-            } catch (NumberFormatException ignored) {
-            }
+            } catch (NumberFormatException ignored) {}
             return false;
         }
     }

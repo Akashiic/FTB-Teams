@@ -1,19 +1,21 @@
 package dev.ftb.mods.ftbteams.api.client;
 
-import dev.ftb.mods.ftbteams.api.FTBTeamsAPI;
-import dev.ftb.mods.ftbteams.api.Team;
-import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
-import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
-import net.minecraft.entity.player.EntityPlayer;
-import org.jetbrains.annotations.Nullable;
-
 import java.util.Collection;
 import java.util.Optional;
 import java.util.UUID;
 
+import net.minecraft.entity.player.EntityPlayer;
+
+import org.jetbrains.annotations.Nullable;
+
+import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
+import dev.ftb.mods.ftbteams.api.Team;
+import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
+
 /// Used to track known teams and players on each client in the game. You can retrieve an instance of this via
 /// [FTBTeamsAPI.API#getClientManager()].
 public interface ClientTeamManager {
+
     /// Get the unique ID for this team manager
     /// @return a unique UUID
     UUID getManagerId();
@@ -67,13 +69,14 @@ public interface ClientTeamManager {
     /// example.
     ///
     /// @param id a player's unique id, may be null or [net.minecraft.util.Util#NIL_UUID] to indicate a "system" user.
-    /// @return a formatted and colored name for the given id, or `"Unknown"` if the ID is not known to the client at this time
+    /// @return a formatted and colored name for the given id, or `"Unknown"` if the ID is not known to the client at
+    /// this time
     Component formatName(@Nullable UUID id);
 
     /// Open the team properties editor GUI, normally opened by clicking the settings button at the top-right of the
     /// team GUI.
     ///
     /// @param onFinished called when the editor GUI is closed; the boolean value is true if changes were applied, false
-    ///                   if the editor was closed via a cancel
+    /// if the editor was closed via a cancel
     void openTeamPropertiesEditor(BooleanConsumer onFinished);
 }

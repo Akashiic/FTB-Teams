@@ -1,7 +1,5 @@
 package dev.ftb.mods.ftbteams.api.property;
 
-import dev.ftb.mods.ftbteams.api.event.CollectTeamPropertiesEvent;
-
 import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 
@@ -11,47 +9,48 @@ import java.util.function.Predicate;
 /// Instances of this class can be retrieved via [dev.ftb.mods.ftbteams.api.Team#getProperties()].
 ///
 public interface TeamPropertyCollection {
-	/// Iterate over all the properties in this collection.
-	///
-	/// @param consumer the consumer to call for each property and value pair
-	/// @param <T> the property type
-	<T> void forEach(BiConsumer<TeamProperty<T>, TeamPropertyValue<T>> consumer);
 
-	/// Create a new TeamPropertyCollection, which is a copy of this one.
-	///
-	/// @return a copy of this collection
-	TeamPropertyCollection copy();
+    /// Iterate over all the properties in this collection.
+    ///
+    /// @param consumer the consumer to call for each property and value pair
+    /// @param <T> the property type
+    <T> void forEach(BiConsumer<TeamProperty<T>, TeamPropertyValue<T>> consumer);
 
-	/// Create a new TeamPropertyCollection, which is a copy of this one, but containing only properties which are
-	/// matched by the given predicate.
-	///
-	/// @param predicate the predicate to test properties in the collection
-	/// @return a new TeamPropertyCollection object
-	TeamPropertyCollection copyIf(Predicate<TeamProperty<?>> predicate);
+    /// Create a new TeamPropertyCollection, which is a copy of this one.
+    ///
+    /// @return a copy of this collection
+    TeamPropertyCollection copy();
 
-	/// Update this collection's properties from the supplied property collection. Property values in
-	/// `otherProperties` override properties in this object.
-	///
-	/// @param otherProperties the collection to update from
-	void updateFrom(TeamPropertyCollection otherProperties);
+    /// Create a new TeamPropertyCollection, which is a copy of this one, but containing only properties which are
+    /// matched by the given predicate.
+    ///
+    /// @param predicate the predicate to test properties in the collection
+    /// @return a new TeamPropertyCollection object
+    TeamPropertyCollection copyIf(Predicate<TeamProperty<?>> predicate);
 
-	/// Retrieve the value for the given property. All built-in properties are available at [TeamProperties], but
-	/// other mods may register extra properties via [CollectTeamPropertiesEvent].
-	///
-	/// @param key the property to retrieve
-	/// @return the value for this property
-	/// @param <T> the property type
-	<T> T get(TeamProperty<T> key);
+    /// Update this collection's properties from the supplied property collection. Property values in
+    /// `otherProperties` override properties in this object.
+    ///
+    /// @param otherProperties the collection to update from
+    void updateFrom(TeamPropertyCollection otherProperties);
 
-	/// Set a new value for the given property.
-	///
-	/// @param key the property to update
-	/// @param value the new value
-	/// @param <T> the property type
-	<T> void set(TeamProperty<T> key, T value);
+    /// Retrieve the value for the given property. All built-in properties are available at [TeamProperties], but
+    /// other mods may register extra properties via [CollectTeamPropertiesEvent].
+    ///
+    /// @param key the property to retrieve
+    /// @return the value for this property
+    /// @param <T> the property type
+    <T> T get(TeamProperty<T> key);
 
-	/// Get the number of properties in this collection.
-	///
-	/// @return the number of properties
-	int size();
+    /// Set a new value for the given property.
+    ///
+    /// @param key the property to update
+    /// @param value the new value
+    /// @param <T> the property type
+    <T> void set(TeamProperty<T> key, T value);
+
+    /// Get the number of properties in this collection.
+    ///
+    /// @return the number of properties
+    int size();
 }

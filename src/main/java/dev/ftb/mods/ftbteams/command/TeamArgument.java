@@ -1,10 +1,17 @@
 package dev.ftb.mods.ftbteams.command;
 
-import com.mojang.authlib.GameProfile;
-import net.minecraft.command.PlayerSelector;
-import dev.ftb.mods.ftblibrary.modern.commands.SharedSuggestionProvider;
-import dev.ftb.mods.ftblibrary.modern.commands.arguments.EntityArgument;
+import java.util.Collection;
+import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.stream.Stream;
 
+import net.minecraft.command.PlayerSelector;
+import net.minecraft.entity.player.EntityPlayerMP;
+
+import org.jspecify.annotations.Nullable;
+
+import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
@@ -14,125 +21,153 @@ import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+
+import dev.ftb.mods.ftblibrary.modern.commands.CommandSourceStack;
+import dev.ftb.mods.ftblibrary.modern.commands.SharedSuggestionProvider;
+import dev.ftb.mods.ftblibrary.modern.commands.arguments.EntityArgument;
+import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
 import dev.ftb.mods.ftbteams.api.FTBTeamsAPI;
 import dev.ftb.mods.ftbteams.api.Team;
 import dev.ftb.mods.ftbteams.data.TeamType;
-import dev.ftb.mods.ftblibrary.modern.commands.CommandSourceStack;
-import dev.ftb.mods.ftblibrary.modern.network.FriendlyByteBuf;
-import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
-import net.minecraft.entity.player.EntityPlayerMP;
-import dev.ftb.mods.ftblibrary.modern.server.players.NameAndId;
-import org.jspecify.annotations.Nullable;
-
-import java.util.Collection;
-import java.util.List;
-import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
-import java.util.stream.Stream;
 
 public class TeamArgument implements ArgumentType<TeamArgumentProvider> {
-	public static final SimpleCommandExceptionType ALREADY_IN_PARTY = new SimpleCommandExceptionType(Component.translatable("ftbteams.already_in_party"));
-	public static final DynamicCommandExceptionType PLAYER_IN_PARTY = new DynamicCommandExceptionType(object -> Component.translatable("ftbteams.player_already_in_party", object));
-	public static final SimpleCommandExceptionType NOT_IN_PARTY = new SimpleCommandExceptionType(Component.translatable("ftbteams.not_in_party"));
-	public static final DynamicCommandExceptionType TEAM_NOT_FOUND = new DynamicCommandExceptionType(object -> Component.translatable("ftbteams.team_not_found", object));
-	public static final DynamicCommandExceptionType CANT_EDIT = new DynamicCommandExceptionType(object -> Component.translatable("ftbteams.cant_edit", object));
-	public static final Dynamic2CommandExceptionType NOT_MEMBER = new Dynamic2CommandExceptionType((a, b) -> Component.translatable("ftbteams.not_member", a, b));
-	public static final Dynamic2CommandExceptionType NOT_OFFICER = new Dynamic2CommandExceptionType((a, b) -> Component.translatable("ftbteams.not_officer", a, b));
-	public static final DynamicCommandExceptionType NOT_INVITED = new DynamicCommandExceptionType(object -> Component.translatable("ftbteams.not_invited", object));
-	public static final SimpleCommandExceptionType OWNER_CANT_LEAVE = new SimpleCommandExceptionType(Component.translatable("ftbteams.owner_cant_leave"));
-	public static final SimpleCommandExceptionType CANT_KICK_OWNER = new SimpleCommandExceptionType(Component.translatable("ftbteams.cant_kick_owner"));
-	public static final DynamicCommandExceptionType API_OVERRIDE = new DynamicCommandExceptionType(object -> Component.translatable("ftbteams.party_api_only", object));
-	public static final SimpleCommandExceptionType NAME_TOO_SHORT = new SimpleCommandExceptionType(Component.translatable("ftbteams.name_too_short"));
-	public static final SimpleCommandExceptionType NO_PERMISSION = new SimpleCommandExceptionType(Component.translatable("ftbteams.server_permissions_prevent"));
-	public static final DynamicCommandExceptionType TEAM_ALREADY_EXISTS = new DynamicCommandExceptionType(object -> Component.translatable("ftbteams.team_already_exists", object));
-	public static final SimpleCommandExceptionType OUT_OF_LIVES = new SimpleCommandExceptionType(Component.translatable("ftbteams.out_of_lives"));
-	public static final DynamicCommandExceptionType PARTY_FULL = new DynamicCommandExceptionType(object -> Component.translatable("ftbteams.party_full", object));
 
-	@Nullable
-	private final TeamType type;
+    public static final SimpleCommandExceptionType ALREADY_IN_PARTY = new SimpleCommandExceptionType(
+        Component.translatable("ftbteams.already_in_party"));
+    public static final DynamicCommandExceptionType PLAYER_IN_PARTY = new DynamicCommandExceptionType(
+        object -> Component.translatable("ftbteams.player_already_in_party", object));
+    public static final SimpleCommandExceptionType NOT_IN_PARTY = new SimpleCommandExceptionType(
+        Component.translatable("ftbteams.not_in_party"));
+    public static final DynamicCommandExceptionType TEAM_NOT_FOUND = new DynamicCommandExceptionType(
+        object -> Component.translatable("ftbteams.team_not_found", object));
+    public static final DynamicCommandExceptionType CANT_EDIT = new DynamicCommandExceptionType(
+        object -> Component.translatable("ftbteams.cant_edit", object));
+    public static final Dynamic2CommandExceptionType NOT_MEMBER = new Dynamic2CommandExceptionType(
+        (a, b) -> Component.translatable("ftbteams.not_member", a, b));
+    public static final Dynamic2CommandExceptionType NOT_OFFICER = new Dynamic2CommandExceptionType(
+        (a, b) -> Component.translatable("ftbteams.not_officer", a, b));
+    public static final DynamicCommandExceptionType NOT_INVITED = new DynamicCommandExceptionType(
+        object -> Component.translatable("ftbteams.not_invited", object));
+    public static final SimpleCommandExceptionType OWNER_CANT_LEAVE = new SimpleCommandExceptionType(
+        Component.translatable("ftbteams.owner_cant_leave"));
+    public static final SimpleCommandExceptionType CANT_KICK_OWNER = new SimpleCommandExceptionType(
+        Component.translatable("ftbteams.cant_kick_owner"));
+    public static final DynamicCommandExceptionType API_OVERRIDE = new DynamicCommandExceptionType(
+        object -> Component.translatable("ftbteams.party_api_only", object));
+    public static final SimpleCommandExceptionType NAME_TOO_SHORT = new SimpleCommandExceptionType(
+        Component.translatable("ftbteams.name_too_short"));
+    public static final SimpleCommandExceptionType NO_PERMISSION = new SimpleCommandExceptionType(
+        Component.translatable("ftbteams.server_permissions_prevent"));
+    public static final DynamicCommandExceptionType TEAM_ALREADY_EXISTS = new DynamicCommandExceptionType(
+        object -> Component.translatable("ftbteams.team_already_exists", object));
+    public static final SimpleCommandExceptionType OUT_OF_LIVES = new SimpleCommandExceptionType(
+        Component.translatable("ftbteams.out_of_lives"));
+    public static final DynamicCommandExceptionType PARTY_FULL = new DynamicCommandExceptionType(
+        object -> Component.translatable("ftbteams.party_full", object));
 
-	public static TeamArgument create() {
-		return new TeamArgument(null);
-	}
+    @Nullable
+    private final TeamType type;
 
-	public static TeamArgument create(@Nullable TeamType type) {
-		return new TeamArgument(type);
-	}
+    public static TeamArgument create() {
+        return new TeamArgument(null);
+    }
 
-	public static Team get(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
-		return context.getArgument(name, TeamArgumentProvider.class).getTeam(context.getSource());
-	}
+    public static TeamArgument create(@Nullable TeamType type) {
+        return new TeamArgument(type);
+    }
 
-	private TeamArgument(@Nullable TeamType type) {
-		this.type = type;
-	}
+    public static Team get(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
+        return context.getArgument(name, TeamArgumentProvider.class)
+            .getTeam(context.getSource());
+    }
 
-	/** A 1.7.10 player selector ({@code @p}, {@code @a[r=5]}...): it must match one player. */
-	private record SelectorProvider(String selector) implements TeamArgumentProvider {
-		@Override
-		public Team getTeam(CommandSourceStack source) throws CommandSyntaxException {
-			EntityPlayerMP player = PlayerSelector.matchOnePlayer(source.sender(), selector);
-			if (player == null) {
-				throw EntityArgument.NO_PLAYERS_FOUND.create();
-			}
-			return FTBTeamsAPI.api().getManager().getTeamForPlayer(player)
-					.orElseThrow(() -> TEAM_NOT_FOUND.create(player.getUniqueID()));
-		}
-	}
+    private TeamArgument(@Nullable TeamType type) {
+        this.type = type;
+    }
 
-	private record IDProvider(String id) implements TeamArgumentProvider {
-		private CommandSyntaxException error() {
-			return TeamArgument.TEAM_NOT_FOUND.create(id);
-		}
+    /** A 1.7.10 player selector ({@code @p}, {@code @a[r=5]}...): it must match one player. */
+    private record SelectorProvider(String selector) implements TeamArgumentProvider {
 
-		@Override
-		public Team getTeam(CommandSourceStack source) throws CommandSyntaxException {
-			Optional<Team> t = FTBTeamsAPI.api().getManager().getTeamByName(id);
-			if (t.isPresent()) {
-				return t.get();
-			}
+        @Override
+        public Team getTeam(CommandSourceStack source) throws CommandSyntaxException {
+            EntityPlayerMP player = PlayerSelector.matchOnePlayer(source.sender(), selector);
+            if (player == null) {
+                throw EntityArgument.NO_PLAYERS_FOUND.create();
+            }
+            return FTBTeamsAPI.api()
+                .getManager()
+                .getTeamForPlayer(player)
+                .orElseThrow(() -> TEAM_NOT_FOUND.create(player.getUniqueID()));
+        }
+    }
 
-			GameProfile profile = source.getServer().func_152358_ax().func_152655_a(id);
-			if (profile == null) {
-				throw error();
-			}
-			return FTBTeamsAPI.api().getManager().getTeamForPlayerID(profile.getId())
-					.orElseThrow(this::error);
-		}
-	}
+    private record IDProvider(String id) implements TeamArgumentProvider {
 
-	@Override
-	public TeamArgumentProvider parse(StringReader reader) throws CommandSyntaxException {
-		if (reader.canRead() && reader.peek() == '@') {
-			return new SelectorProvider(EntityArgument.player().parse(reader));
-		}
+        private CommandSyntaxException error() {
+            return TeamArgument.TEAM_NOT_FOUND.create(id);
+        }
 
-		int i = reader.getCursor();
+        @Override
+        public Team getTeam(CommandSourceStack source) throws CommandSyntaxException {
+            Optional<Team> t = FTBTeamsAPI.api()
+                .getManager()
+                .getTeamByName(id);
+            if (t.isPresent()) {
+                return t.get();
+            }
 
-		while (reader.canRead() && reader.peek() != ' ') {
-			reader.skip();
-		}
+            GameProfile profile = source.getServer()
+                .func_152358_ax()
+                .func_152655_a(id);
+            if (profile == null) {
+                throw error();
+            }
+            return FTBTeamsAPI.api()
+                .getManager()
+                .getTeamForPlayerID(profile.getId())
+                .orElseThrow(this::error);
+        }
+    }
 
-		return new IDProvider(reader.getString().substring(i, reader.getCursor()));
-	}
+    @Override
+    public TeamArgumentProvider parse(StringReader reader) throws CommandSyntaxException {
+        if (reader.canRead() && reader.peek() == '@') {
+            return new SelectorProvider(
+                EntityArgument.player()
+                    .parse(reader));
+        }
 
-	@Override
-	public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder builder) {
-		Stream<String> list = getTeams(commandContext).stream()
-				.filter(t -> type == null || type.matches(t))
-				.map(Team::getShortName)
-				.sorted();
-		return SharedSuggestionProvider.suggest(list, builder);
-	}
+        int i = reader.getCursor();
 
-	private Collection<Team> getTeams(CommandContext<?> context) {
-		FTBTeamsAPI.API api = FTBTeamsAPI.api();
-		if (context.getSource() instanceof CommandSourceStack && api.isManagerLoaded()) {
-			return api.getManager().getTeams();
-		} else if (api.isClientManagerLoaded()) {
-			return api.getClientManager().getTeams();
-		} else {
-			return List.of();
-		}
-	}
+        while (reader.canRead() && reader.peek() != ' ') {
+            reader.skip();
+        }
+
+        return new IDProvider(
+            reader.getString()
+                .substring(i, reader.getCursor()));
+    }
+
+    @Override
+    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext,
+        SuggestionsBuilder builder) {
+        Stream<String> list = getTeams(commandContext).stream()
+            .filter(t -> type == null || type.matches(t))
+            .map(Team::getShortName)
+            .sorted();
+        return SharedSuggestionProvider.suggest(list, builder);
+    }
+
+    private Collection<Team> getTeams(CommandContext<?> context) {
+        FTBTeamsAPI.API api = FTBTeamsAPI.api();
+        if (context.getSource() instanceof CommandSourceStack && api.isManagerLoaded()) {
+            return api.getManager()
+                .getTeams();
+        } else if (api.isClientManagerLoaded()) {
+            return api.getClientManager()
+                .getTeams();
+        } else {
+            return List.of();
+        }
+    }
 }
