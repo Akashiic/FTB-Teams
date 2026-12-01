@@ -25,3 +25,9 @@ run
 
 .DS_Store
 .architectury-transformer
+
+# Forge 1.7.10 dev runs (RetroFuturaGradle)
+/run/
+/config/
+/saves/
+/crash-reports/
