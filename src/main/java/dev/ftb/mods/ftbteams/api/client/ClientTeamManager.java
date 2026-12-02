@@ -1,0 +1,82 @@
+package dev.ftb.mods.ftbteams.api.client;
+
+import java.util.Collection;
+import java.util.Optional;
+import java.util.UUID;
+
+import net.minecraft.entity.player.EntityPlayer;
+
+import org.jetbrains.annotations.Nullable;
+
+import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
+import dev.ftb.mods.ftbteams.api.Team;
+import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
+
+/// Used to track known teams and players on each client in the game. You can retrieve an instance of this via
+/// [FTBTeamsAPI.API#getClientManager()].
+public interface ClientTeamManager {
+
+    /// Get the unique ID for this team manager
+    /// @return a unique UUID
+    UUID getManagerId();
+
+    /// Is this manager valid? An existing client team manager is invalidated whenever a full sync is received from the
+    /// server; if you cache this object, you must check for validity each time you use it.
+    ///
+    /// @return true if the manager is valid for use
+    boolean isValid();
+
+    /// Get an unmodifiable collection of the known players available at this time, as sync'd from the server.
+    ///
+    /// @return the known players
+    Collection<KnownClientPlayer> knownClientPlayers();
+
+    /// Get an unmodifiable collection of all teams known at this time, as sync'd from the server.
+    ///
+    /// @return the known teams
+    Collection<Team> getTeams();
+
+    /// Retrieve the given team by its unique ID. This is the name as returned by [Team#getId()].
+    ///
+    /// @param teamId unique team ID
+    /// @return the team, or `Optional.empty()` if no team could be found
+    Optional<Team> getTeamByID(UUID teamId);
+
+    /// Get the current team for the given player. This will only succeed if the details for the player in question
+    /// are in the known players list as returned by [#knownClientPlayers()].
+    ///
+    /// @param player the player to check
+    /// @return the team, or `Optional.empty()` if no team could be found
+    Optional<Team> getTeamForPlayer(EntityPlayer player);
+
+    /// Get the client team data for this client player (i.e. [net.minecraft.client.Minecraft#player])
+    ///
+    /// @return this player's own team
+    Team selfTeam();
+
+    /// Get the known player data for this client player (i.e. [net.minecraft.client.Minecraft#player])
+    ///
+    /// @return this player's known data
+    KnownClientPlayer self();
+
+    /// Get the known player for the given UUID
+    /// @param id a unique player UUID
+    /// @return an optional, containing the player's known data or `Optional.empty()` if the given UUID is not known
+    /// to the client at this time
+    Optional<KnownClientPlayer> getKnownPlayer(UUID id);
+
+    /// Get a formatted name for the given player ID, for display purposes. This is used in the team chat window, for
+    /// example.
+    ///
+    /// @param id a player's unique id, may be null or [net.minecraft.util.Util#NIL_UUID] to indicate a "system" user.
+    /// @return a formatted and colored name for the given id, or `"Unknown"` if the ID is not known to the client at
+    /// this time
+    Component formatName(@Nullable UUID id);
+
+    /// Open the team properties editor GUI, normally opened by clicking the settings button at the top-right of the
+    /// team GUI.
+    ///
+    /// @param onFinished called when the editor GUI is closed; the boolean value is true if changes were applied, false
+    /// if the editor was closed via a cancel
+    void openTeamPropertiesEditor(BooleanConsumer onFinished);
+}

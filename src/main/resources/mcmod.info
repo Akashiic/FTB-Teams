@@ -1,0 +1,21 @@
+{
+	"modListVersion": 2,
+	"modList": [{
+		"modid": "${modId}",
+		"name": "${modName}",
+		"description": "FTB Teams ported to Forge 1.7.10 for private tests: player parties, allies, team settings and team chat, the base of FTB Chunks' claims. Upstream by Feed The Beast Ltd (All Rights Reserved).",
+		"version": "${modVersion}",
+		"mcversion": "${minecraftVersion}",
+		"url": "https://github.com/FTBTeam/FTB-Teams",
+		"updateUrl": "",
+		"authorList": ["FTB Team", "1.7.10 port: Akashiic"],
+		"credits": "",
+		"logoFile": "",
+		"screenshots": [],
+		"parent": "",
+		"requiredMods": ["ftblibrary"],
+		"dependencies": ["ftblibrary"],
+		"dependants": [],
+		"useDependencyInformation": false
+	}]
+}
