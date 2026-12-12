@@ -1,23 +1,58 @@
-name: Java CI - Build on Push
+name: Build (Forge 1.7.10)
 
 on:
   push:
-    branches: [ main, dev, "1.**" ]
+    branches: [ '1.7.10', 'claude/**' ]
+  pull_request:
+    branches: [ '1.7.10' ]
   workflow_dispatch:
-    inputs:
-      skip_maven_publish:
-        description: 'Skip Maven publishing'
-        required: true
-        default: 'false'
 
 jobs:
   build:
-    if: |
-      !contains(github.event.head_commit.message, '[ciskip]')
-    uses: FTBTeam/mods-meta/.github/workflows/standard-release.yml@v1
-    with:
-      curse-publish-task: ""
-      maven-snapshots: true
-      java-version: 25
-    secrets:
-      ftb-maven-token: ${{ secrets.FTB_MAVEN_TOKEN }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the GTNH convention derives the version from git tags
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          # 25: the Gradle daemon (gradle/gradle-daemon-jvm.properties) and the modern sources JVM Downgrader takes.
+          java-version: |
+            21
+            25
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # FTB Teams depends on the FTB Library 1.7.10 port, published to Maven Local from its repository.
+      - uses: actions/checkout@v4
+        with:
+          repository: Akashiic/FTB-Library
+          ref: '1.7.10'
+          path: ftb-library
+          fetch-depth: 0
+
+      - name: FTB Library to Maven Local
+        working-directory: ftb-library
+        run: VERSION=0.1.0-port ./gradlew publishToMavenLocal
+
+      - name: Version for untagged builds
+        if: github.ref_type != 'tag'
+        run: echo "VERSION=0.1.0-dev-${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+
+      - name: Build (spotless, compile, downgrade, tests)
+        run: ./gradlew build
+
+      - name: JVM Downgrader stubs present in GTNHLib 0.12.11's API
+        run: scripts/check-jvmdg-stubs.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ftbteams-mod
+          if-no-files-found: error
+          path: |
+            build/libs/ftbteams-*.jar
+            !build/libs/*-dev.jar
+            !build/libs/*-predowngrade.jar
+            !build/libs/*-sources.jar
