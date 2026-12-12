@@ -45,6 +45,25 @@ public class TeamPropertyCollectionImpl implements TeamPropertyCollection {
             return props;
         });
 
+    /** Only the server's registered definitions decide which values a client can change. */
+    public TeamPropertyCollectionImpl editableUpdatesFrom(TeamPropertyCollection submitted) {
+        TeamPropertyCollectionImpl updates = new TeamPropertyCollectionImpl();
+        submitted.forEach((incoming, value) -> {
+            TeamProperty<?> registered = map.byId.get(incoming.getId());
+            if (registered != null && registered.isPlayerEditable()
+                && !registered.isHidden()
+                && registered.getType() == incoming.getType()) {
+                updates.setValidated(registered, incoming.toJson(value.getValue()));
+            }
+        });
+        return updates;
+    }
+
+    private <T> void setValidated(TeamProperty<T> property, Json5Element value) {
+        property.fromJson(value)
+            .ifPresent(parsed -> set(property, parsed));
+    }
+
     public void collectProperties() {
         map.clear();
 

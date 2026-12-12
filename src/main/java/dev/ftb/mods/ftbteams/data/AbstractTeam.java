@@ -339,11 +339,12 @@ public abstract class AbstractTeam extends AbstractTeamBase {
                 Json5Util.save(
                     directory.resolve(getType().getSerializedName() + "/" + getId() + Json5Util.FILE_EXT),
                     toJson());
+                // Listeners can dirty this team again, for example when a claim file could not be saved.
+                shouldSave = false;
                 NativeEventPosting.INSTANCE.postEvent(new TeamSavedEvent.Data(this));
             } catch (IOException e) {
                 FTBTeams.LOGGER.error("Failed to save team {}", getId(), e);
             }
-            shouldSave = false;
         }
     }
 

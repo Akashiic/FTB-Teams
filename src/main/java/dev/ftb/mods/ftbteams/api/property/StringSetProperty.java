@@ -39,6 +39,9 @@ public class StringSetProperty extends TeamProperty<Set<String>> {
 
     @Override
     public Optional<Set<String>> fromString(String string) {
+        if ("[]".equals(string)) {
+            return Optional.of(new HashSet<>());
+        }
         return string.length() > 2 && string.startsWith("[") && string.endsWith("]") ? Optional.of(
             new HashSet<>(
                 Arrays.asList(
@@ -59,7 +62,12 @@ public class StringSetProperty extends TeamProperty<Set<String>> {
 
     @Override
     public EditableConfigValue<?> config(EditableConfigGroup config, TeamPropertyValue<Set<String>> value) {
-        return config.addList(id.getResourcePath(), new ArrayList<>(value.getValue()), new EditableString(), "");
+        return config.addList(
+            id.getResourcePath(),
+            new ArrayList<>(value.getValue()),
+            new EditableString(),
+            items -> value.setValue(new HashSet<>(items)),
+            "");
     }
 
     @Override

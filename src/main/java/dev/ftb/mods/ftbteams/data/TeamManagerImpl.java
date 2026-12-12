@@ -270,10 +270,10 @@ public class TeamManagerImpl implements TeamManager {
             Path path = managerFile();
             try {
                 Json5Util.save(path, toJson());
+                shouldSave = false;
             } catch (IOException e) {
                 FTBTeams.LOGGER.error("can't save {}: {}", path, e.getMessage());
             }
-            shouldSave = false;
         }
 
         for (AbstractTeam team : teamMap.values()) {

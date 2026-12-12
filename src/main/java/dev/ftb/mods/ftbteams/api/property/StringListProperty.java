@@ -5,6 +5,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 import net.minecraft.util.ResourceLocation;
 
@@ -37,14 +38,17 @@ public class StringListProperty extends TeamProperty<List<String>> {
 
     @Override
     public Optional<List<String>> fromString(String string) {
-        return string.length() > 2 && string.startsWith("[") && string.endsWith("]") ?
-        // the "new ArrayList(...)" part is important here!
-            Optional.of(
-                new ArrayList<>(
-                    Arrays.asList(
-                        string.substring(1, string.length() - 1)
-                            .split("\t"))))
-            : Optional.empty();
+        if (!string.startsWith("[") || !string.endsWith("]")) {
+            return Optional.empty();
+        }
+        if (string.length() == 2) {
+            return Optional.of(new ArrayList<>());
+        }
+        return Optional.of(
+            new ArrayList<>(
+                Arrays.asList(
+                    string.substring(1, string.length() - 1)
+                        .split("\t", -1))));
     }
 
     @Override
@@ -59,7 +63,7 @@ public class StringListProperty extends TeamProperty<List<String>> {
 
     @Override
     public EditableConfigValue<?> config(EditableConfigGroup config, TeamPropertyValue<List<String>> value) {
-        return config.addList(id.getResourcePath(), value.getValue(), new EditableString(), "");
+        return config.addList(id.getResourcePath(), value.getValue(), new EditableString(), value::setValue, "");
     }
 
     @Override
@@ -76,7 +80,7 @@ public class StringListProperty extends TeamProperty<List<String>> {
                 a.asList()
                     .stream()
                     .map(Json5Element::getAsString)
-                    .toList());
+                    .collect(Collectors.toCollection(ArrayList::new)));
         } else {
             return Optional.empty();
         }

@@ -27,7 +27,7 @@ public class FTBTUtils {
 
     @Nullable
     public static EntityPlayerMP getPlayerByUUID(MinecraftServer server, @Nullable UUID id) {
-        return id == null || id == Util.NIL_UUID ? null : ServerCompat.player(server, id);
+        return id == null || Util.NIL_UUID.equals(id) ? null : ServerCompat.player(server, id);
     }
 
     public static Color4I randomColor() {

@@ -30,6 +30,7 @@ import dev.ftb.mods.ftblibrary.modern.commands.BrigadierCommands;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
 import dev.ftb.mods.ftblibrary.modern.network.chat.VanillaComponents;
 import dev.ftb.mods.ftblibrary.modern.util.Util;
+import dev.ftb.mods.ftblibrary.platform.Platform;
 import dev.ftb.mods.ftblibrary.platform.event.NativeEventPosting;
 import dev.ftb.mods.ftblibrary.platform.forge.ServerTasks;
 import dev.ftb.mods.ftblibrary.util.result.Outcome;
@@ -160,14 +161,18 @@ public class FTBTeams {
 
     @SubscribeEvent
     public void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.player instanceof EntityPlayerMP player) {
+        if (event.player instanceof EntityPlayerMP player && !Platform.get()
+            .misc()
+            .isFakePlayer(player)) {
             playerLoggedIn(player);
         }
     }
 
     @SubscribeEvent
     public void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
-        if (event.player instanceof EntityPlayerMP player) {
+        if (event.player instanceof EntityPlayerMP player && !Platform.get()
+            .misc()
+            .isFakePlayer(player)) {
             playerLoggedOut(player);
         }
     }
@@ -181,8 +186,10 @@ public class FTBTeams {
 
     @SubscribeEvent
     public void onPlayerClone(Clone event) {
-        if (event.original instanceof EntityPlayerMP original
-            && event.entityPlayer instanceof EntityPlayerMP newPlayer) {
+        if (event.original instanceof EntityPlayerMP original && event.entityPlayer instanceof EntityPlayerMP newPlayer
+            && !Platform.get()
+                .misc()
+                .isFakePlayer(original)) {
             playerCloned(original, newPlayer, !event.wasDeath);
         }
     }
@@ -212,7 +219,11 @@ public class FTBTeams {
     }
 
     public Outcome redirectChatMessage(@Nullable EntityPlayerMP player, Component component) {
-        if (TeamManagerImpl.INSTANCE != null && player != null && TeamManagerImpl.INSTANCE.isChatRedirected(player)) {
+        if (TeamManagerImpl.INSTANCE != null && player != null
+            && !Platform.get()
+                .misc()
+                .isFakePlayer(player)
+            && TeamManagerImpl.INSTANCE.isChatRedirected(player)) {
             return FTBTeamsAPI.api()
                 .getManager()
                 .getTeamForPlayer(player)
